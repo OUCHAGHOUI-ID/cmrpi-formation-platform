@@ -5,8 +5,11 @@ const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
 
 const { pool } = require("./config/db");
+
+// Routes
 const authRoutes = require("./routes/auth.routes");
 const categoryRoutes = require("./routes/category.routes");
+const formationRoutes = require("./routes/formation.routes");
 
 const app = express();
 
@@ -24,7 +27,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 /* ===========================
-   Routes
+   Routes API
 =========================== */
 
 app.get("/", (req, res) => {
@@ -35,17 +38,30 @@ app.get("/", (req, res) => {
 });
 
 /*
- Auth Routes
+==============================
+ Authentication
+==============================
 */
 app.use("/api/auth", authRoutes);
 
 /*
- Category Routes
+==============================
+ Categories
+==============================
 */
 app.use("/api/categories", categoryRoutes);
 
 /*
+==============================
+ Formations
+==============================
+*/
+app.use("/api/formations", formationRoutes);
+
+/*
+==============================
  Health Check
+==============================
 */
 app.get("/api/health", async (req, res) => {
   try {
@@ -67,10 +83,11 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-/* ===========================
-   404
-=========================== */
-
+/*
+==============================
+ Route introuvable
+==============================
+*/
 app.use((req, res) => {
   res.status(404).json({
     success: false,
