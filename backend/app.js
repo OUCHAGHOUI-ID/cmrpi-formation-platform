@@ -10,6 +10,7 @@ const { pool } = require("./config/db");
 const authRoutes = require("./routes/auth.routes");
 const categoryRoutes = require("./routes/category.routes");
 const formationRoutes = require("./routes/formation.routes");
+const sessionRoutes = require("./routes/session.routes");
 
 const app = express();
 
@@ -57,6 +58,13 @@ app.use("/api/categories", categoryRoutes);
 ==============================
 */
 app.use("/api/formations", formationRoutes);
+
+/*
+==============================
+ Sessions
+==============================
+*/
+app.use("/api/sessions", sessionRoutes);
 
 /*
 ==============================
