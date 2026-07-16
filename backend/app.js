@@ -6,6 +6,7 @@ const cookieParser = require("cookie-parser");
 
 const { pool } = require("./config/db");
 const authRoutes = require("./routes/auth.routes");
+const categoryRoutes = require("./routes/category.routes");
 
 const app = express();
 
@@ -37,6 +38,11 @@ app.get("/", (req, res) => {
  Auth Routes
 */
 app.use("/api/auth", authRoutes);
+
+/*
+ Category Routes
+*/
+app.use("/api/categories", categoryRoutes);
 
 /*
  Health Check
