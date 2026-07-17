@@ -11,6 +11,7 @@ const authRoutes = require("./routes/auth.routes");
 const categoryRoutes = require("./routes/category.routes");
 const formationRoutes = require("./routes/formation.routes");
 const sessionRoutes = require("./routes/session.routes");
+const registrationRoutes = require("./routes/registration.routes");
 
 const app = express();
 
@@ -65,6 +66,13 @@ app.use("/api/formations", formationRoutes);
 ==============================
 */
 app.use("/api/sessions", sessionRoutes);
+
+/*
+==============================
+ Registrations
+==============================
+*/
+app.use("/api/registrations", registrationRoutes);
 
 /*
 ==============================
