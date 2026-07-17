@@ -82,6 +82,27 @@ const updateSession = async (sessionId, data) => {
   return result.rows[0] || null;
 };
 
+const decrementAvailablePlaces = async (sessionId) => {
+  const query = `
+    UPDATE sessions
+    SET available_places = available_places - 1
+    WHERE session_id = $1
+      AND available_places > 0
+  `;
+
+  await pool.query(query, [sessionId]);
+};
+
+const incrementAvailablePlaces = async (sessionId) => {
+  const query = `
+    UPDATE sessions
+    SET available_places = available_places + 1
+    WHERE session_id = $1
+  `;
+
+  await pool.query(query, [sessionId]);
+};
+
 const deleteSession = async (sessionId) => {
   const query = 'DELETE FROM sessions WHERE session_id = $1';
   const result = await pool.query(query, [sessionId]);
@@ -95,4 +116,6 @@ module.exports = {
   createSession,
   updateSession,
   deleteSession,
+  decrementAvailablePlaces,
+  incrementAvailablePlaces,
 };
