@@ -14,6 +14,7 @@ const sessionRoutes = require("./routes/session.routes");
 const registrationRoutes = require("./routes/registration.routes");
 const paymentRoutes = require("./routes/payment.routes");
 const certificateRoutes = require("./routes/certificate.routes");
+const documentRoutes = require("./routes/document.routes");
 
 const app = express();
 
@@ -89,6 +90,13 @@ app.use("/api/payments", paymentRoutes);
 ==============================
 */
 app.use("/api/certificates", certificateRoutes);
+
+/*
+==============================
+ Documents
+==============================
+*/
+app.use("/api/documents", documentRoutes);
 
 /*
 ==============================
