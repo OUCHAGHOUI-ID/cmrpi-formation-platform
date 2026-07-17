@@ -1,0 +1,58 @@
+const paymentModel = require('../models/payment.model');
+const registrationModel = require('../models/registration.model');
+
+exports.getAllPayments = async () => {
+  return await paymentModel.getAllPayments();
+};
+
+exports.getPaymentById = async (paymentId) => {
+  return await paymentModel.getPaymentById(paymentId);
+};
+
+exports.createPayment = async (data) => {
+  const registration = await registrationModel.getById(data.registration_id);
+  if (!registration) {
+    const error = new Error('Inscription introuvable.');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const existingPayment = await paymentModel.findByRegistrationId(data.registration_id);
+  if (existingPayment) {
+    const error = new Error('Cette inscription possède déjà un paiement.');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  data.transaction_reference = 'PAY-' + Date.now();
+
+  return await paymentModel.createPayment(data);
+};
+
+exports.updatePayment = async (paymentId, data) => {
+  const payment = await paymentModel.getPaymentById(paymentId);
+  if (!payment) {
+    const error = new Error('Paiement introuvable.');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const updatedPayment = await paymentModel.updatePayment(paymentId, data);
+
+  if (data.status === 'Payé') {
+    await registrationModel.updateStatus(payment.registration_id, 'Confirmée');
+  }
+
+  return updatedPayment;
+};
+
+exports.deletePayment = async (paymentId) => {
+  const payment = await paymentModel.getPaymentById(paymentId);
+  if (!payment) {
+    const error = new Error('Paiement introuvable.');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return await paymentModel.deletePayment(paymentId);
+};
