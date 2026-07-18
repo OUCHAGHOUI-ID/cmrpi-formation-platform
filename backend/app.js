@@ -15,6 +15,8 @@ const registrationRoutes = require("./routes/registration.routes");
 const paymentRoutes = require("./routes/payment.routes");
 const certificateRoutes = require("./routes/certificate.routes");
 const documentRoutes = require("./routes/document.routes");
+const notificationRoutes = require("./routes/notification.routes");
+const dashboardRoutes = require("./routes/dashboard.routes");
 
 const app = express();
 
@@ -97,6 +99,20 @@ app.use("/api/certificates", certificateRoutes);
 ==============================
 */
 app.use("/api/documents", documentRoutes);
+
+/*
+==============================
+ Notifications
+==============================
+*/
+app.use("/api/notifications", notificationRoutes);
+
+/*
+==============================
+ Dashboard
+==============================
+*/
+app.use("/api/dashboard", dashboardRoutes);
 
 /*
 ==============================
