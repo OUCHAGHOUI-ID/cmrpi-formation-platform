@@ -1,0 +1,66 @@
+/* Overrides and additional styles to match CMRPI design */
+
+.top-info-bar{
+  background:#0f3d73;
+  color:#fff;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0.45rem 2rem;
+  font-size:0.92rem;
+}
+.top-info-inner{display:flex;gap:1.2rem;align-items:center}
+.top-info-bar .contact{opacity:0.95}
+.top-info-bar .lang{opacity:0.9}
+
+.hero-copy h1{font-weight:800}
+.hero-copy .accent{color:#f59e0b;font-weight:900}
+
+.cert-badge{
+  position:absolute;
+  right:18px;
+  top:12px;
+  background:#fff;
+  color:#0f3d73;
+  padding:10px 12px;
+  border-radius:12px;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  box-shadow:0 8px 24px rgba(15,61,115,0.14);
+}
+.cert-badge .cert-icon{font-size:20px}
+.cert-badge .cert-text strong{display:block}
+.cert-badge .cert-text span{font-size:0.75rem;color:#54708a}
+
+/* Hero stats accent */
+.hero-stats strong{color:#f59e0b;font-size:1.25rem}
+
+/* Course image badges */
+.course-image-wrap{position:relative;border-radius:24px;overflow:hidden}
+.course-image-wrap img{display:block;width:100%;height:190px;object-fit:cover}
+.badge-cat{position:absolute;left:12px;top:12px;background:rgba(15,61,115,0.9);color:#fff;padding:6px 10px;border-radius:999px;font-weight:700;font-size:0.85rem}
+.badge-status{position:absolute;right:12px;top:12px;background:rgba(34,197,94,0.95);color:#fff;padding:6px 10px;border-radius:999px;font-weight:700;font-size:0.85rem}
+
+/* Testimonials: dark background + cards */
+.testimonials-section{background:linear-gradient(180deg,#07143a 0%,#0b2750 100%);padding:3.5rem 0}
+.testimonials-section .section-title h2{color:#fff}
+.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;padding:1rem 0}
+.testimonial-card{background:rgba(255,255,255,0.05);padding:1.8rem;border-radius:18px;color:#e6f0ff;box-shadow:0 12px 36px rgba(2,6,23,0.3)}
+.testimonial-card p{color:rgba(255,255,255,0.92);font-size:1rem;line-height:1.6}
+.testimonial-author{display:flex;gap:0.9rem;align-items:center;margin-top:1rem}
+.testimonial-author img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.testimonial-author h3{margin:0;color:#fff}
+.testimonial-author span{color:#b8d0ea;font-size:0.9rem}
+
+/* CTA big orange banner */
+.cta-section{padding:3rem 0}
+.cta-banner{background:linear-gradient(135deg,#f59e0b,#c96a05);color:#fff;padding:2.5rem;border-radius:30px;display:flex;flex-direction:column;gap:1rem;align-items:flex-start}
+.cta-banner h2{color:#fff;margin:0;font-size:1.8rem}
+.cta-banner .btn-secondary{background:transparent;border:1px solid rgba(255,255,255,0.2);color:#fff}
+
+@media(max-width:1024px){.testimonials-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){
+  .testimonials-grid{grid-template-columns:1fr}
+  .hero-section{grid-template-columns:1fr}
+}
