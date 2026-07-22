@@ -1,0 +1,70 @@
+.topbar {
+  height: 48px;
+  background: #14285C;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.86rem;
+}
+
+.topbar-container {
+  width: min(100%, 1400px);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topbar-left,
+.topbar-right,
+.topbar-item,
+.topbar-language {
+  display: flex;
+  align-items: center;
+}
+
+.topbar-left {
+  gap: 1.8rem;
+}
+
+.topbar-item,
+.topbar-language {
+  gap: 0.5rem;
+}
+
+.topbar-item svg,
+.topbar-language svg {
+  color: #DCE6F2;
+}
+
+.language-select {
+  padding: 0.2rem 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.language-select option {
+  background: #14285C;
+}
+
+@media (max-width: 600px) {
+  .topbar-container {
+    padding: 0 1rem;
+  }
+
+  .topbar-left {
+    gap: 0.8rem;
+  }
+
+  .topbar-item {
+    font-size: 0.72rem;
+  }
+
+  .topbar-item:last-child {
+    display: none;
+  }
+}

@@ -67,9 +67,46 @@ const createUser = async (userData) => {
   return result.rows[0];
 };
 
+const updateProfile = async (userId, userData) => {
+  const query = `
+    UPDATE users
+    SET first_name = COALESCE($1, first_name),
+        last_name = COALESCE($2, last_name),
+        email = COALESCE($3, email),
+        phone = COALESCE($4, phone),
+        address = COALESCE($5, address),
+        updated_at = NOW()
+    WHERE user_id = $6
+    RETURNING user_id, first_name, last_name, email, phone, address, profile_image, is_active, created_at, updated_at
+  `;
+  const values = [
+    userData.first_name ?? null,
+    userData.last_name ?? null,
+    userData.email ?? null,
+    userData.phone ?? null,
+    userData.address ?? null,
+    userId,
+  ];
+  const result = await pool.query(query, values);
+  return result.rows[0] || null;
+};
+
+const updatePassword = async (userId, password) => {
+  const query = `
+    UPDATE users
+    SET password = $1, updated_at = NOW()
+    WHERE user_id = $2
+    RETURNING user_id
+  `;
+  const result = await pool.query(query, [password, userId]);
+  return result.rows[0] || null;
+};
+
 module.exports = {
   findByEmail,
   findById,
   findByIdWithRole,
   createUser,
+  updateProfile,
+  updatePassword,
 };

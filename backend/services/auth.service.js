@@ -124,3 +124,34 @@ exports.getProfile = async (userId) => {
 
   return user;
 };
+
+exports.updateProfile = async (userId, userData) => {
+  const user = await userModel.updateProfile(userId, userData);
+
+  if (!user) {
+    const error = new Error('Utilisateur introuvable.');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return userModel.findByIdWithRole(userId);
+};
+
+exports.changePassword = async (userId, passwordData) => {
+  const user = await userModel.findById(userId);
+  if (!user) {
+    const error = new Error('Utilisateur introuvable.');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const passwordMatches = await bcrypt.compare(passwordData.current_password, user.password);
+  if (!passwordMatches) {
+    const error = new Error('Mot de passe actuel incorrect.');
+    error.statusCode = 401;
+    throw error;
+  }
+
+  await userModel.updatePassword(userId, await bcrypt.hash(passwordData.new_password, 10));
+  return { message: 'Mot de passe modifié avec succès.' };
+};

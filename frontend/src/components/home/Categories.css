@@ -1,0 +1,123 @@
+.categories {
+  padding: 4rem 1.25rem 5rem;
+  background: #F5F7FA;
+}
+
+.categories-container {
+  width: min(100%, 1400px);
+  margin: 0 auto;
+}
+
+.section-header {
+  margin-bottom: 3rem;
+  text-align: center;
+}
+
+.section-header h2 {
+  margin: 0;
+  color: #14285C;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.section-header h2::after {
+  content: '';
+  display: block;
+  width: 68px;
+  height: 4px;
+  margin: 1.2rem auto 1.4rem;
+  border-radius: 999px;
+  background: #F59E0B;
+}
+
+.section-header p {
+  margin: 0 auto;
+  color: #64748B;
+  font-size: 1.05rem;
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.category-card {
+  min-height: 225px;
+  padding: 2rem 1rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #E1E8F0;
+  border-radius: 18px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 5px 12px rgba(20, 40, 92, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.category-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 16px 30px rgba(20, 40, 92, 0.14);
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 1.25rem;
+  color: #1E88E5;
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.category-card:hover .card-icon {
+  color: #F59E0B;
+  transform: scale(1.1);
+}
+
+.category-card h3 {
+  min-height: 48px;
+  margin: 0;
+  color: #14285C;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.category-card p {
+  margin: 0.8rem 0 0;
+  color: #71859A;
+  font-size: 0.9rem;
+}
+
+.categories-footer {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .categories-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .categories {
+    padding-inline: 1rem;
+  }
+
+  .categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem;
+  }
+
+  .category-card {
+    min-height: 185px;
+    padding: 1.2rem 0.65rem;
+  }
+
+  .category-card h3 {
+    font-size: 0.9rem;
+  }
+}
