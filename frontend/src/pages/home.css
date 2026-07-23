@@ -49,6 +49,47 @@
   background: linear-gradient(135deg, #0f3d73, #2f80ed);
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+  margin-right: 1rem;
+}
+
+@media (max-width: 768px) {
+  .topbar-actions {
+    display: flex;
+    margin-left: 0;
+  }
+}
+
+.header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.header-btn:hover {
+  transform: translateY(-2px);
+}
+
+.header-btn-secondary {
+  background: #f3f7ff;
+  color: #0f3d73;
+}
+
+.header-btn-primary {
+  background: linear-gradient(135deg, #f59e0b, #f8b84e);
+  color: white;
+  box-shadow: 0 10px 22px rgba(245, 158, 11, 0.2);
+}
+
 .nav-links {
   display: flex;
   align-items: center;
@@ -63,6 +104,44 @@
 
 .nav-links a:hover {
   color: #2f80ed;
+}
+
+.nav-links .nav-link {
+  display: none;
+}
+
+.nav-links.open .nav-link {
+  display: flex;
+  width: 100%;
+}
+
+.nav-link.primary {
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  color: white;
+  background: #0f3d73;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+  text-decoration: none;
+}
+
+.nav-link.primary:hover {
+  background: #0a2854;
+}
+
+.nav-link.muted {
+  color: #4d6478;
+  font-weight: 600;
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 61, 115, 0.12);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.nav-link.muted:hover {
+  background: rgba(15, 61, 115, 0.05);
+  color: #0f3d73;
 }
 
 .nav-link.primary {
@@ -559,11 +638,32 @@ main {
   }
 
   .topbar {
-    padding: 1rem;
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .brand {
+    order: 1;
+    flex: 1;
   }
 
   .menu-toggle {
     display: inline-flex;
+    order: 2;
+  }
+
+  .topbar-actions {
+    order: 3;
+    width: 100%;
+    justify-content: flex-end;
+    margin: 0.5rem 0 0 0;
+    gap: 0.5rem;
+  }
+
+  .topbar-actions .nav-link {
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
   }
 
   .nav-links {

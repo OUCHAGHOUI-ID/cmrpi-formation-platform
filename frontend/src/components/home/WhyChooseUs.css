@@ -1,0 +1,199 @@
+:root {
+  --primary-color: #14285C;
+  --secondary-color: #1F4FA8;
+  --accent-color: #F59E0B;
+  --white: #FFFFFF;
+  --bg-light: #F8FAFC;
+  --text-gray: #64748B;
+  --text-dark: #1E293B;
+}
+
+.why-choose-us {
+  padding: 4rem 2rem;
+  background: linear-gradient(135deg, rgba(20, 40, 92, 0.02), rgba(31, 79, 168, 0.05));
+}
+
+.why-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.why-left h2 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 1rem;
+}
+
+.why-left > p {
+  font-size: 1.1rem;
+  color: var(--text-gray);
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+}
+
+.advantages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.advantage-item {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.advantage-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, rgba(20, 40, 92, 0.1), rgba(31, 79, 168, 0.1));
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-color);
+  transition: all 0.3s ease;
+}
+
+.advantage-item:hover .advantage-icon {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: var(--white);
+  transform: scale(1.1);
+}
+
+.advantage-item h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 0.25rem;
+}
+
+.advantage-item p {
+  font-size: 0.95rem;
+  color: var(--text-gray);
+}
+
+/* Right Column */
+.why-right {
+  position: relative;
+}
+
+.why-image-container {
+  position: relative;
+  height: 450px;
+}
+
+.why-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(20, 40, 92, 0.15);
+}
+
+.why-card {
+  position: absolute;
+  bottom: 30px;
+  right: 30px;
+  background: var(--white);
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  animation: float 3s ease-in-out infinite;
+}
+
+.why-card .card-icon {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--accent-color), #FBBF24);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+}
+
+.why-card .card-text {
+  text-align: left;
+}
+
+.why-card .card-number {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--primary-color);
+}
+
+.why-card .card-label {
+  font-size: 0.85rem;
+  color: var(--text-gray);
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-15px);
+  }
+}
+
+@media (max-width: 1024px) {
+  .why-container {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .why-left h2 {
+    font-size: 2rem;
+  }
+
+  .why-image-container {
+    height: 350px;
+  }
+}
+
+@media (max-width: 768px) {
+  .why-choose-us {
+    padding: 2rem 1rem;
+  }
+
+  .why-left h2 {
+    font-size: 1.75rem;
+  }
+
+  .advantages-list {
+    gap: 1rem;
+  }
+
+  .advantage-item {
+    gap: 1rem;
+  }
+
+  .advantage-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .why-image-container {
+    height: 300px;
+  }
+
+  .why-card {
+    bottom: 20px;
+    right: 20px;
+    padding: 1rem;
+  }
+
+  .why-card .card-number {
+    font-size: 1.25rem;
+  }
+}

@@ -23,4 +23,18 @@ router.get(
     authController.profile
 );
 
+router.put(
+    '/profile',
+    verifyToken,
+    authValidator.validateProfileUpdate,
+    authController.updateProfile
+);
+
+router.put(
+    '/change-password',
+    verifyToken,
+    authValidator.validateChangePassword,
+    authController.changePassword
+);
+
 module.exports = router;

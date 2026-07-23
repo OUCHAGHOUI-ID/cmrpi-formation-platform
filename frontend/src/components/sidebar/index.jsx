@@ -1,5 +1,1 @@
-import React from 'react';
-
-export default function Sidebar() {
-  return null;
-}
+export { default } from './Sidebar';
