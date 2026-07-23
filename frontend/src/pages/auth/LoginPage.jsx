@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, LoaderCircle, LogIn, Mail } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
+import { getDashboardPath } from '../../utils/roleUtils';
 import './auth.css';
 
 const initialState = {
@@ -35,7 +36,8 @@ export default function LoginPage() {
     try {
       const data = await login(form);
       const roleName = data?.user?.role_name || data?.user?.role || '';
-      navigate(roleName === 'Administrateur' ? '/admin/dashboard' : '/apprenant/dashboard', { replace: true });
+      const destination = getDashboardPath(roleName);
+      navigate(destination, { replace: true });
     } catch (error) {
       setServerError(error.message || 'Échec de la connexion.');
     }

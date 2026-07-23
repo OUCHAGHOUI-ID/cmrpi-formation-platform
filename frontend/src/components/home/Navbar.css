@@ -119,7 +119,7 @@
 }
 
 .mobile-menu-btn {
-  display: none;
+  display: inline-flex;
   margin-left: auto;
   padding: 0.5rem;
   border: 0;

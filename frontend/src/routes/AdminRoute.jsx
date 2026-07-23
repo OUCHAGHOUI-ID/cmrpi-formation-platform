@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
+import { isAdminRole } from '../utils/roleUtils';
 
 export default function AdminRoute() {
   const { isAuthenticated, user } = useAuthStore();
@@ -8,8 +9,9 @@ export default function AdminRoute() {
     return <Navigate to="/login" replace />;
   }
 
-  if (user?.role_name !== 'Administrateur') {
-    return <Navigate to="/apprenant/dashboard" replace />;
+  const roleName = user?.role_name || user?.role || '';
+  if (!isAdminRole(roleName)) {
+    return <Navigate to="/403" replace />;
   }
 
   return <Outlet />;
