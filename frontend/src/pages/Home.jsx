@@ -1,6 +1,6 @@
 ﻿import React from 'react';
 import TopBar from '../components/home/TopBar';
-import Navbar from '../components/home/Navbar';
+import Navbar from '../components/navbar';
 import Hero from '../components/home/Hero';
 import Categories from '../components/home/Categories';
 import PopularCourses from '../components/home/PopularCourses';

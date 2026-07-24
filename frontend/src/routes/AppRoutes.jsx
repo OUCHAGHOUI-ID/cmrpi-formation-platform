@@ -8,6 +8,7 @@ import ProfilePage from '../pages/ProfilePage';
 import Home from '../pages/Home';
 import DashboardPage from '../pages/admin/dashboard';
 import SettingsPage from '../pages/admin/settings';
+import UsersPage from '../pages/admin/users';
 import Forbidden from '../pages/Forbidden';
 import StudentPage from '../pages/Apprenant';
 import PrivateRoute from './PrivateRoute';
@@ -29,6 +30,7 @@ export default function AppRoutes() {
         <Route element={<AdminLayout />}>
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="users" element={<UsersPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Route>

@@ -102,6 +102,89 @@ const updatePassword = async (userId, password) => {
   return result.rows[0] || null;
 };
 
+const getAllUsers = async () => {
+  const query = `
+    SELECT
+      u.user_id,
+      u.first_name,
+      u.last_name,
+      u.email,
+      u.phone,
+      u.address,
+      u.profile_image,
+      u.is_active,
+      u.created_at,
+      u.updated_at,
+      r.role_name
+    FROM users u
+    LEFT JOIN roles r ON u.role_id = r.role_id
+    ORDER BY u.created_at DESC
+  `;
+  const result = await pool.query(query);
+  return result.rows;
+};
+
+const getUserById = async (userId) => {
+  const query = `
+    SELECT
+      u.user_id,
+      u.first_name,
+      u.last_name,
+      u.email,
+      u.phone,
+      u.address,
+      u.profile_image,
+      u.is_active,
+      u.created_at,
+      u.updated_at,
+      r.role_name
+    FROM users u
+    LEFT JOIN roles r ON u.role_id = r.role_id
+    WHERE u.user_id = $1
+    LIMIT 1
+  `;
+  const result = await pool.query(query, [userId]);
+  return result.rows[0] || null;
+};
+
+const updateUser = async (userId, userData) => {
+  const query = `
+    UPDATE users
+    SET first_name = COALESCE($1, first_name),
+        last_name = COALESCE($2, last_name),
+        email = COALESCE($3, email),
+        password = COALESCE($4, password),
+        phone = COALESCE($5, phone),
+        address = COALESCE($6, address),
+        profile_image = COALESCE($7, profile_image),
+        is_active = COALESCE($8, is_active),
+        role_id = COALESCE($9, role_id),
+        updated_at = NOW()
+    WHERE user_id = $10
+    RETURNING *
+  `;
+  const values = [
+    userData.first_name ?? null,
+    userData.last_name ?? null,
+    userData.email ?? null,
+    userData.password ?? null,
+    userData.phone ?? null,
+    userData.address ?? null,
+    userData.profile_image ?? null,
+    userData.is_active ?? null,
+    userData.role_id ?? null,
+    userId,
+  ];
+  const result = await pool.query(query, values);
+  return result.rows[0] || null;
+};
+
+const deleteUser = async (userId) => {
+  const query = 'DELETE FROM users WHERE user_id = $1 RETURNING user_id';
+  const result = await pool.query(query, [userId]);
+  return result.rows[0] || null;
+};
+
 module.exports = {
   findByEmail,
   findById,
@@ -109,4 +192,8 @@ module.exports = {
   createUser,
   updateProfile,
   updatePassword,
+  getAllUsers,
+  getUserById,
+  updateUser,
+  deleteUser,
 };

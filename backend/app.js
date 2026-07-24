@@ -17,6 +17,7 @@ const certificateRoutes = require("./routes/certificate.routes");
 const documentRoutes = require("./routes/document.routes");
 const notificationRoutes = require("./routes/notification.routes");
 const dashboardRoutes = require("./routes/dashboard.routes");
+const userRoutes = require("./routes/user.routes");
 
 const app = express();
 
@@ -106,6 +107,13 @@ app.use("/api/documents", documentRoutes);
 ==============================
 */
 app.use("/api/notifications", notificationRoutes);
+
+/*
+==============================
+ Users
+==============================
+*/
+app.use("/api/users", userRoutes);
 
 /*
 ==============================
