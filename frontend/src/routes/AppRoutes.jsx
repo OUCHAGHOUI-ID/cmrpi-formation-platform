@@ -9,6 +9,7 @@ import Home from '../pages/Home';
 import DashboardPage from '../pages/admin/dashboard';
 import SettingsPage from '../pages/admin/settings';
 import UsersPage from '../pages/admin/users';
+import CategoriesPage from '../pages/admin/categories';
 import Forbidden from '../pages/Forbidden';
 import StudentPage from '../pages/Apprenant';
 import PrivateRoute from './PrivateRoute';
@@ -32,6 +33,7 @@ export default function AppRoutes() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="categories" element={<CategoriesPage />} />
         </Route>
       </Route>
       <Route path="/403" element={<Forbidden />} />
