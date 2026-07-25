@@ -11,6 +11,7 @@ import SettingsPage from '../pages/admin/settings';
 import UsersPage from '../pages/admin/users';
 import CategoriesPage from '../pages/admin/categories';
 import FormationsPage from '../pages/admin/formations';
+import SessionsPage from '../pages/admin/sessions';
 import Forbidden from '../pages/Forbidden';
 import StudentPage from '../pages/Apprenant';
 import PrivateRoute from './PrivateRoute';
@@ -33,9 +34,10 @@ export default function AppRoutes() {
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="users" element={<UsersPage />} />
-          <Route path="settings" element={<SettingsPage />} />
           <Route path="categories" element={<CategoriesPage />} />
           <Route path="formations" element={<FormationsPage />} />
+          <Route path="sessions" element={<SessionsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Route>
       <Route path="/403" element={<Forbidden />} />
