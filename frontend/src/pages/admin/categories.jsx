@@ -2,47 +2,91 @@ import { useState, useMemo, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
+import formationService from '../../services/formation.service';
 import AdminHeader from './components/AdminHeader';
 import { CategoryFormModal, DeleteCategoryDialog, CategoriesGrid } from '../../components/categories';
 
+const getCategoryFormationCount = (category) => {
+  if (typeof category.formationCount === 'number') return category.formationCount;
+  if (typeof category.formation_count === 'number') return category.formation_count;
+  if (typeof category.totalFormations === 'number') return category.totalFormations;
+  if (typeof category.formationsCount === 'number') return category.formationsCount;
+  if (Array.isArray(category.formations)) return category.formations.length;
+  return null;
+};
+
 export default function CategoriesPage() {
   const [categories, setCategories] = useState([]);
+  const [formations, setFormations] = useState([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
 
-  // Charger les catégories au montage du composant
+  // Charger les catégories et les formations au montage du composant
   useEffect(() => {
-    fetchCategories();
+    fetchCategoriesAndFormations();
+
+    const handleFormationsUpdated = () => {
+      fetchCategoriesAndFormations();
+    };
+
+    window.addEventListener('formationsUpdated', handleFormationsUpdated);
+    return () => window.removeEventListener('formationsUpdated', handleFormationsUpdated);
   }, []);
 
-  // Récupérer toutes les catégories
-  async function fetchCategories() {
+  async function fetchCategoriesAndFormations() {
     setIsInitialLoading(true);
     try {
-      const response = await api.get('/categories');
-      const data = response.data?.data || response.data || [];
-      setCategories(Array.isArray(data) ? data : []);
+      const [categoriesData, formationsData] = await Promise.all([
+        formationService.getCategories(),
+        formationService.getFormations(),
+      ]);
+
+      setCategories(Array.isArray(categoriesData) ? categoriesData : []);
+      setFormations(Array.isArray(formationsData) ? formationsData : []);
     } catch (error) {
-      toast.error('Impossible de charger les catégories');
-      console.error('Erreur lors du chargement des catégories:', error);
+      toast.error('Impossible de charger les catégories et les formations');
+      console.error('Erreur lors du chargement des catégories ou des formations :', error);
       setCategories([]);
+      setFormations([]);
     } finally {
       setIsInitialLoading(false);
     }
   }
 
+  const categoriesWithCounts = useMemo(() => {
+    const countsByCategoryId = formations.reduce((acc, formation) => {
+      const categoryId = String(formation.category_id || formation.category?.id || '');
+      if (!categoryId) return acc;
+      acc[categoryId] = (acc[categoryId] || 0) + 1;
+      return acc;
+    }, {});
+
+    return categories.map((category) => {
+      const count = getCategoryFormationCount(category);
+      if (count !== null) {
+        return { ...category, formationCount: count };
+      }
+
+      const categoryId = String(category.category_id || category.id || category.category?.id || '');
+      return {
+        ...category,
+        formationCount: categoryId ? countsByCategoryId[categoryId] || 0 : 0,
+      };
+    });
+  }, [categories, formations]);
+
   const stats = useMemo(() => {
     return {
-      total: categories.length,
-      totalFormations: categories.reduce(
-        (sum, cat) => sum + (cat.formationCount || cat.formation_count || 0),
+      total: categoriesWithCounts.length,
+      totalFormations: categoriesWithCounts.reduce(
+        (sum, cat) => sum + (cat.formationCount || 0),
         0
       ),
     };
-  }, [categories]);
+  }, [categoriesWithCounts]);
 
   if (isInitialLoading) {
     return (
@@ -187,7 +231,7 @@ export default function CategoriesPage() {
 
       {/* Grille de catégories */}
       <CategoriesGrid
-        categories={categories}
+        categories={categoriesWithCounts}
         onEdit={handleEditCategory}
         onDelete={handleDeleteCategory}
       />

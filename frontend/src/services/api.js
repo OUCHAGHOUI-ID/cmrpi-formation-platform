@@ -50,9 +50,18 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const message =
-      error.response?.data?.message || 'Une erreur est survenue.';
-    return Promise.reject(new Error(message));
+    const backendMessage =
+      error.response?.data?.message ||
+      error.response?.data?.error ||
+      error.response?.data?.errors?.[0]?.msg ||
+      'Une erreur est survenue.';
+
+    const enhancedError = new Error(backendMessage);
+    enhancedError.status = error.response?.status;
+    enhancedError.response = error.response;
+    enhancedError.data = error.response?.data;
+
+    return Promise.reject(enhancedError);
   }
 );
 

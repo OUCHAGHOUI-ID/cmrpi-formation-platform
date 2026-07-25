@@ -23,7 +23,11 @@ exports.getFormationById = async (req, res) => {
 
 exports.createFormation = async (req, res) => {
   try {
-    const formation = await formationService.createFormation(req.body);
+    const payload = { ...req.body };
+    if (req.file) {
+      payload.image = `/uploads/${req.file.filename}`;
+    }
+    const formation = await formationService.createFormation(payload);
     res.status(201).json(formation);
   } catch (error) {
     res.status(error.statusCode || 500).json({ message: error.message });
@@ -32,7 +36,11 @@ exports.createFormation = async (req, res) => {
 
 exports.updateFormation = async (req, res) => {
   try {
-    const formation = await formationService.updateFormation(req.params.id, req.body);
+    const payload = { ...req.body };
+    if (req.file) {
+      payload.image = `/uploads/${req.file.filename}`;
+    }
+    const formation = await formationService.updateFormation(req.params.id, payload);
     if (!formation) {
       return res.status(404).json({ message: 'Formation introuvable.' });
     }
