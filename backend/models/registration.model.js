@@ -2,9 +2,26 @@ const { pool } = require('../config/db');
 
 const getAllRegistrations = async () => {
   const query = `
-    SELECT *
-    FROM registrations
-    ORDER BY registration_id
+    SELECT
+      r.registration_id,
+      r.registration_date,
+      r.status,
+      r.remarks,
+      u.user_id,
+      u.first_name,
+      u.last_name,
+      u.email,
+      s.session_id,
+      s.session_name,
+      s.start_date,
+      s.end_date,
+      f.formation_id,
+      f.title AS formation_title
+    FROM registrations r
+    INNER JOIN users u ON r.user_id = u.user_id
+    INNER JOIN sessions s ON r.session_id = s.session_id
+    INNER JOIN formations f ON s.formation_id = f.formation_id
+    ORDER BY r.registration_id
   `;
   const result = await pool.query(query);
   return result.rows;
