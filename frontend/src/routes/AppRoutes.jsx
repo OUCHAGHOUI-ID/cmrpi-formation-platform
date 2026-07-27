@@ -15,6 +15,8 @@ import SessionsPage from '../pages/admin/sessions';
 import RegistrationsPage from '../pages/admin/registrations';
 import PaymentsPage from '../pages/admin/payments';
 import CertificatesPage from '../pages/admin/certificates';
+import DocumentsPage from '../pages/admin/documents';
+import NotificationsPage from '../pages/admin/notifications';
 import Forbidden from '../pages/Forbidden';
 import StudentPage from '../pages/Apprenant';
 import PrivateRoute from './PrivateRoute';
@@ -43,6 +45,8 @@ export default function AppRoutes() {
           <Route path="registrations" element={<RegistrationsPage />} />
           <Route path="payments" element={<PaymentsPage />} />
           <Route path="certificates" element={<CertificatesPage />} />
+          <Route path="documents" element={<DocumentsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Route>

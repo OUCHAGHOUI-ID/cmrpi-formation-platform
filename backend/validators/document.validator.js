@@ -8,27 +8,59 @@ const handleValidation = (req, res, next) => {
   next();
 };
 
+const extractRegistrationId = (data = {}) => {
+  const candidates = [
+    data.registration_id,
+    data.registrationId,
+    data.registration?.registration_id,
+    data.registration?.registrationId,
+  ];
+
+  for (const candidate of candidates) {
+    if (candidate === undefined || candidate === null || candidate === '') {
+      continue;
+    }
+
+    if (typeof candidate === 'number') {
+      return Number.isInteger(candidate) && candidate > 0 ? candidate : null;
+    }
+
+    if (typeof candidate === 'string') {
+      const trimmed = candidate.trim();
+      if (!trimmed) {
+        continue;
+      }
+      const parsedValue = Number(trimmed);
+      if (Number.isInteger(parsedValue) && parsedValue > 0) {
+        return parsedValue;
+      }
+    }
+  }
+
+  return null;
+};
+
+exports.extractRegistrationId = extractRegistrationId;
+
 exports.validateDocument = [
   body('registration_id')
-    .isInt({ min: 1 })
-    .withMessage('Inscription invalide.'),
-  body('document_name')
+    .custom((value, { req }) => {
+      const registrationId = extractRegistrationId(req.body);
+      if (registrationId === null) {
+        throw new Error('Inscription invalide.');
+      }
+      return true;
+    }),
+  body('title')
     .trim()
     .notEmpty()
     .withMessage('Nom du document requis.')
-    .isLength({ max: 150 })
+    .isLength({ max: 255 })
     .withMessage('Le nom du document est trop long.'),
-  body('file_url')
-    .trim()
-    .notEmpty()
-    .withMessage('URL du fichier requise.')
-    .isLength({ max: 1000 })
-    .withMessage('URL du fichier est trop longue.'),
-  body('document_type')
-    .trim()
-    .notEmpty()
-    .withMessage('Type de document requis.')
-    .isLength({ max: 50 })
-    .withMessage('Type de document invalide.'),
+  body('description')
+    .optional({ nullable: true, checkFalsy: true })
+    .isString()
+    .isLength({ max: 2000 })
+    .withMessage('La description est trop longue.'),
   handleValidation,
 ];

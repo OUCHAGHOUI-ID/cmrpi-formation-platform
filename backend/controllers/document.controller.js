@@ -23,7 +23,7 @@ exports.getDocumentById = async (req, res) => {
 
 exports.createDocument = async (req, res) => {
   try {
-    const document = await documentService.createDocument(req.body);
+    const document = await documentService.createDocument({ ...req.body, file: req.file });
     res.status(201).json(document);
   } catch (error) {
     res.status(error.statusCode || 500).json({ message: error.message });
@@ -32,7 +32,7 @@ exports.createDocument = async (req, res) => {
 
 exports.updateDocument = async (req, res) => {
   try {
-    const document = await documentService.updateDocument(req.params.id, req.body);
+    const document = await documentService.updateDocument(req.params.id, { ...req.body, file: req.file });
     if (!document) {
       return res.status(404).json({ message: 'Document introuvable.' });
     }
