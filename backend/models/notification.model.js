@@ -1,23 +1,56 @@
 const { pool } = require('../config/db');
 
 const getAllNotifications = async () => {
-  const query = 'SELECT * FROM notifications ORDER BY notification_id';
+  const query = `
+    SELECT
+      n.*,
+      json_build_object(
+        'user_id', u.user_id,
+        'first_name', u.first_name,
+        'last_name', u.last_name,
+        'email', u.email
+      ) AS user
+    FROM notifications n
+    LEFT JOIN users u ON n.user_id = u.user_id
+    ORDER BY n.notification_id
+  `;
   const result = await pool.query(query);
   return result.rows;
 };
 
 const getNotificationById = async (notificationId) => {
-  const query = 'SELECT * FROM notifications WHERE notification_id = $1 LIMIT 1';
+  const query = `
+    SELECT
+      n.*,
+      json_build_object(
+        'user_id', u.user_id,
+        'first_name', u.first_name,
+        'last_name', u.last_name,
+        'email', u.email
+      ) AS user
+    FROM notifications n
+    LEFT JOIN users u ON n.user_id = u.user_id
+    WHERE n.notification_id = $1
+    LIMIT 1
+  `;
   const result = await pool.query(query, [notificationId]);
   return result.rows[0] || null;
 };
 
 const getNotificationsByUser = async (userId) => {
   const query = `
-    SELECT *
-    FROM notifications
-    WHERE user_id = $1
-    ORDER BY notification_id
+    SELECT
+      n.*,
+      json_build_object(
+        'user_id', u.user_id,
+        'first_name', u.first_name,
+        'last_name', u.last_name,
+        'email', u.email
+      ) AS user
+    FROM notifications n
+    LEFT JOIN users u ON n.user_id = u.user_id
+    WHERE n.user_id = $1
+    ORDER BY n.notification_id
   `;
   const result = await pool.query(query, [userId]);
   return result.rows;
