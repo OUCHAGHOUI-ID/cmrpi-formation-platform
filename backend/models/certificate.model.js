@@ -1,13 +1,48 @@
 const { pool } = require('../config/db');
 
 const getAllCertificates = async () => {
-  const query = 'SELECT * FROM certificates ORDER BY certificate_id';
+  const query = `
+    SELECT
+      c.certificate_id,
+      c.registration_id,
+      c.certificate_number,
+      c.issue_date,
+      c.pdf_url,
+      CONCAT(u.first_name, ' ', u.last_name) AS learner_name,
+      u.email,
+      f.title AS formation_title,
+      s.session_name
+    FROM certificates c
+    LEFT JOIN registrations r ON c.registration_id = r.registration_id
+    LEFT JOIN users u ON r.user_id = u.user_id
+    LEFT JOIN sessions s ON r.session_id = s.session_id
+    LEFT JOIN formations f ON s.formation_id = f.formation_id
+    ORDER BY c.certificate_id
+  `;
   const result = await pool.query(query);
   return result.rows;
 };
 
 const getCertificateById = async (certificateId) => {
-  const query = 'SELECT * FROM certificates WHERE certificate_id = $1 LIMIT 1';
+  const query = `
+    SELECT
+      c.certificate_id,
+      c.registration_id,
+      c.certificate_number,
+      c.issue_date,
+      c.pdf_url,
+      CONCAT(u.first_name, ' ', u.last_name) AS learner_name,
+      u.email,
+      f.title AS formation_title,
+      s.session_name
+    FROM certificates c
+    LEFT JOIN registrations r ON c.registration_id = r.registration_id
+    LEFT JOIN users u ON r.user_id = u.user_id
+    LEFT JOIN sessions s ON r.session_id = s.session_id
+    LEFT JOIN formations f ON s.formation_id = f.formation_id
+    WHERE c.certificate_id = $1
+    LIMIT 1
+  `;
   const result = await pool.query(query, [certificateId]);
   return result.rows[0] || null;
 };
