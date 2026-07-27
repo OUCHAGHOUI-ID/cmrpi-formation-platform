@@ -9,7 +9,7 @@ const { isAdmin } = require('../middlewares/admin.middleware');
 router.get('/', verifyToken, isAdmin, paymentController.getAllPayments);
 router.get('/:id', verifyToken, paymentController.getPaymentById);
 router.post('/', verifyToken, paymentValidator.validatePayment, paymentController.createPayment);
-router.put('/:id/status', verifyToken, isAdmin, paymentValidator.validatePaymentStatus, paymentController.updatePayment);
+router.put('/:id', verifyToken, isAdmin, paymentValidator.validatePaymentStatus, paymentController.updatePayment);
 router.delete('/:id', verifyToken, isAdmin, paymentController.deletePayment);
 
 module.exports = router;

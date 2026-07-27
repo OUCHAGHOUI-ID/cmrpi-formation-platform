@@ -37,9 +37,16 @@ exports.updatePayment = async (paymentId, data) => {
     throw error;
   }
 
-  const updatedPayment = await paymentModel.updatePayment(paymentId, data);
+  const normalizedData = {
+    amount: data.amount,
+    payment_method: data.payment_method ?? data.method,
+    transaction_reference: data.transaction_reference ?? data.reference,
+    status: data.status,
+  };
 
-  if (data.status === 'Payé') {
+  const updatedPayment = await paymentModel.updatePayment(paymentId, normalizedData);
+
+  if (['Payé', 'Validé'].includes(normalizedData.status)) {
     await registrationModel.updateStatus(payment.registration_id, 'Confirmée');
   }
 
