@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { jwtDecode } from 'jwt-decode';
 import { useAuthStore } from '../store/authStore';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
@@ -15,14 +16,59 @@ const isFormData = (value) => {
   );
 };
 
+const getPersistedToken = () => {
+  try {
+    const persisted = localStorage.getItem('cmrpi-auth-storage');
+    if (!persisted) return null;
+    const parsed = JSON.parse(persisted);
+    return parsed?.token || null;
+  } catch (error) {
+    return null;
+  }
+};
+
+const isTokenExpired = (token) => {
+  if (!token) return false;
+  try {
+    const decoded = jwtDecode(token);
+    return decoded?.exp ? decoded.exp * 1000 <= Date.now() : false;
+  } catch (error) {
+    return true;
+  }
+};
+
+const clearAuthState = () => {
+  try {
+    localStorage.removeItem('cmrpi-auth-storage');
+  } catch (error) {
+    // ignore localStorage errors
+  }
+
+  const authState = useAuthStore.getState();
+  if (typeof authState.logout === 'function') {
+    authState.logout().catch(() => {});
+  } else {
+    useAuthStore.setState({ token: null, user: null, isAuthenticated: false, loading: false });
+  }
+};
+
 api.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().token;
+  let token = useAuthStore.getState().token;
+  if (!token) {
+    token = getPersistedToken();
+  }
 
   config.headers = config.headers || {};
 
   if (token) {
+    if (isTokenExpired(token)) {
+      clearAuthState();
+      return Promise.reject(new Error('Session expirée. Veuillez vous reconnecter.'));
+    }
+
     config.headers.Authorization = `Bearer ${token}`;
   }
+  console.log('[api] Authorization header:', config.headers.Authorization);
 
   const removeContentType = (headers) => {
     if (!headers) return;
@@ -50,10 +96,15 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response?.status === 401 || error.response?.status === 403) {
+      clearAuthState();
+    }
+
     const backendMessage =
       error.response?.data?.message ||
       error.response?.data?.error ||
       error.response?.data?.errors?.[0]?.msg ||
+      error.message ||
       'Une erreur est survenue.';
 
     const enhancedError = new Error(backendMessage);

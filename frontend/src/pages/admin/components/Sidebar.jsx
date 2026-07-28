@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../../store/authStore';
 import {
   Home,
+  User,
   Users,
   Layers,
   BookOpen,
@@ -18,6 +19,7 @@ import {
 
 const menuItems = [
   { label: 'Dashboard', to: '/admin/dashboard', icon: Home },
+  { label: 'Profil', to: '/admin/profile', icon: User },
   { label: 'Utilisateurs', to: '/admin/users', icon: Users },
   { label: 'Catégories', to: '/admin/categories', icon: Layers },
   { label: 'Formations', to: '/admin/formations', icon: BookOpen },
