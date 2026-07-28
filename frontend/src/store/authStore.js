@@ -1,6 +1,17 @@
+import { jwtDecode } from 'jwt-decode';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { login as loginService, logout as logoutService, getProfile, updateProfile, changePassword } from '../services/auth.service';
+
+const isTokenExpired = (token) => {
+  if (!token) return false;
+  try {
+    const decoded = jwtDecode(token);
+    return decoded?.exp ? decoded.exp * 1000 <= Date.now() : false;
+  } catch (error) {
+    return true;
+  }
+};
 
 export const useAuthStore = create(
   persist(
@@ -77,6 +88,12 @@ export const useAuthStore = create(
     {
       name: 'cmrpi-auth-storage',
       partialize: (state) => ({ token: state.token, user: state.user, isAuthenticated: state.isAuthenticated }),
+      onRehydrateStorage: () => (state) => {
+        if (state?.token && isTokenExpired(state.token)) {
+          localStorage.removeItem('cmrpi-auth-storage');
+          useAuthStore.setState({ token: null, user: null, isAuthenticated: false, loading: false });
+        }
+      },
     }
   )
 );

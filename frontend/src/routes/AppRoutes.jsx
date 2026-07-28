@@ -47,6 +47,7 @@ export default function AppRoutes() {
           <Route path="certificates" element={<CertificatesPage />} />
           <Route path="documents" element={<DocumentsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Route>

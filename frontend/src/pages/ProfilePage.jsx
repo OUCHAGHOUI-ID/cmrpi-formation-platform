@@ -1,28 +1,38 @@
 import React, { useEffect, useState } from 'react';
 import { LoaderCircle, UserCircle2, LockKeyhole, Save } from 'lucide-react';
-import { useAuthStore } from '../store/authStore';
-import { getProfile } from '../services/auth.service';
+import { getProfile, updateProfile, changePassword } from '../services/profileService';
 
 export default function ProfilePage() {
-  const { user, loading, updateUser, changePassword } = useAuthStore();
-  const [form, setForm] = useState({ first_name: '', last_name: '', email: '', phone: '', address: '' });
+  const [profile, setProfile] = useState({
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone: '',
+    address: '',
+    profile_image: '',
+    role: '',
+  });
   const [passwordForm, setPasswordForm] = useState({ current_password: '', new_password: '', confirm_password: '' });
   const [errors, setErrors] = useState({});
   const [passwordErrors, setPasswordErrors] = useState({});
   const [message, setMessage] = useState('');
   const [passwordMessage, setPasswordMessage] = useState('');
   const [pageLoading, setPageLoading] = useState(true);
+  const [submitLoading, setSubmitLoading] = useState(false);
+  const [passwordLoading, setPasswordLoading] = useState(false);
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchProfile = async () => {
       try {
-        const profile = await getProfile();
-        setForm({
-          first_name: profile.first_name || '',
-          last_name: profile.last_name || '',
-          email: profile.email || '',
-          phone: profile.phone || '',
-          address: profile.address || '',
+        const data = await getProfile();
+        setProfile({
+          first_name: data.first_name || '',
+          last_name: data.last_name || '',
+          email: data.email || '',
+          phone: data.phone || '',
+          address: data.address || '',
+          profile_image: data.profile_image || '',
+          role: data.role || data.role_name || '',
         });
       } catch (error) {
         setMessage(error.message || 'Impossible de charger le profil.');
@@ -31,17 +41,13 @@ export default function ProfilePage() {
       }
     };
 
-    fetchData();
+    fetchProfile();
   }, []);
 
   const validateProfile = () => {
     const nextErrors = {};
-    if (!form.first_name.trim()) nextErrors.first_name = 'Le prénom est obligatoire.';
-    if (!form.last_name.trim()) nextErrors.last_name = 'Le nom est obligatoire.';
-    if (!form.email.trim()) nextErrors.email = 'L’email est obligatoire.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) nextErrors.email = 'Email invalide.';
-    if (!form.phone.trim()) nextErrors.phone = 'Le téléphone est obligatoire.';
-    if (!form.address.trim()) nextErrors.address = 'L’adresse est obligatoire.';
+    if (!profile.first_name.trim()) nextErrors.first_name = 'Le prénom est requis.';
+    if (!profile.last_name.trim()) nextErrors.last_name = 'Le nom est requis.';
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -61,20 +67,23 @@ export default function ProfilePage() {
     event.preventDefault();
     setMessage('');
     if (!validateProfile()) return;
+
+    setSubmitLoading(true);
     try {
-      const updatedUser = await updateUser(form);
+      const updated = await updateProfile({
+        first_name: profile.first_name,
+        last_name: profile.last_name,
+        phone: profile.phone,
+        address: profile.address,
+        profile_image: profile.profile_image,
+      });
+
+      setProfile((prev) => ({ ...prev, ...updated }));
       setMessage('Profil mis à jour avec succès.');
-      if (updatedUser) {
-        setForm({
-          first_name: updatedUser.first_name || '',
-          last_name: updatedUser.last_name || '',
-          email: updatedUser.email || '',
-          phone: updatedUser.phone || '',
-          address: updatedUser.address || '',
-        });
-      }
     } catch (error) {
       setMessage(error.message || 'Échec de la mise à jour du profil.');
+    } finally {
+      setSubmitLoading(false);
     }
   };
 
@@ -82,12 +91,19 @@ export default function ProfilePage() {
     event.preventDefault();
     setPasswordMessage('');
     if (!validatePassword()) return;
+
+    setPasswordLoading(true);
     try {
-      await changePassword({ current_password: passwordForm.current_password, new_password: passwordForm.new_password, confirm_password: passwordForm.confirm_password });
-      setPasswordMessage('Mot de passe mis à jour avec succès.');
+      const result = await changePassword({
+        current_password: passwordForm.current_password,
+        new_password: passwordForm.new_password,
+      });
+      setPasswordMessage(result.message || 'Mot de passe modifié avec succès.');
       setPasswordForm({ current_password: '', new_password: '', confirm_password: '' });
     } catch (error) {
       setPasswordMessage(error.message || 'Échec du changement de mot de passe.');
+    } finally {
+      setPasswordLoading(false);
     }
   };
 
@@ -104,15 +120,21 @@ export default function ProfilePage() {
       <div className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-600">Profil</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-600">Mon profil</p>
             <h2 className="mt-2 text-2xl font-semibold text-slate-900">Informations personnelles</h2>
-            <p className="mt-2 text-sm text-slate-500">Consultez et mettez à jour vos informations depuis votre espace personnel.</p>
+            <p className="mt-2 text-sm text-slate-500">Vérifiez et mettez à jour vos informations depuis votre espace personnel.</p>
           </div>
           <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3">
-            <UserCircle2 size={24} className="text-blue-600" />
+            {profile.profile_image ? (
+              <img src={profile.profile_image} alt="Photo de profil" className="h-11 w-11 rounded-full object-cover" />
+            ) : (
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-indigo-500 text-sm font-semibold text-white">
+                {`${profile.first_name?.[0] || ''}${profile.last_name?.[0] || ''}`.toUpperCase()}
+              </div>
+            )}
             <div>
-              <p className="font-semibold text-slate-900">{user?.first_name || ''} {user?.last_name || ''}</p>
-              <p className="text-sm text-slate-500">{user?.role_name || user?.role || ''}</p>
+              <p className="font-semibold text-slate-900">{`${profile.first_name} ${profile.last_name}`.trim()}</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-orange-500">{profile.role}</p>
             </div>
           </div>
         </div>
@@ -128,40 +150,75 @@ export default function ProfilePage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-700">Prénom</label>
-              <input value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+              <input
+                value={profile.first_name}
+                onChange={(e) => setProfile({ ...profile, first_name: e.target.value })}
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+              />
               {errors.first_name ? <p className="mt-2 text-sm text-red-600">{errors.first_name}</p> : null}
             </div>
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-700">Nom</label>
-              <input value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+              <input
+                value={profile.last_name}
+                onChange={(e) => setProfile({ ...profile, last_name: e.target.value })}
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+              />
               {errors.last_name ? <p className="mt-2 text-sm text-red-600">{errors.last_name}</p> : null}
             </div>
           </div>
 
           <div className="mt-4">
             <label className="mb-2 block text-sm font-medium text-slate-700">Email</label>
-            <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
-            {errors.email ? <p className="mt-2 text-sm text-red-600">{errors.email}</p> : null}
+            <input
+              type="email"
+              value={profile.email}
+              readOnly
+              className="w-full rounded-2xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm text-slate-500"
+            />
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-700">Téléphone</label>
-              <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
-              {errors.phone ? <p className="mt-2 text-sm text-red-600">{errors.phone}</p> : null}
+              <input
+                value={profile.phone}
+                onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+              />
             </div>
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-700">Adresse</label>
-              <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
-              {errors.address ? <p className="mt-2 text-sm text-red-600">{errors.address}</p> : null}
+              <input
+                value={profile.address}
+                onChange={(e) => setProfile({ ...profile, address: e.target.value })}
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+              />
             </div>
           </div>
 
-          {message ? <div className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${message.includes('succès') ? 'border-green-200 bg-green-50 text-green-700' : 'border-red-200 bg-red-50 text-red-600'}`}>{message}</div> : null}
+          <div className="mt-4">
+            <label className="mb-2 block text-sm font-medium text-slate-700">Photo</label>
+            <input
+              value={profile.profile_image}
+              onChange={(e) => setProfile({ ...profile, profile_image: e.target.value })}
+              className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+            />
+          </div>
 
-          <button type="submit" disabled={loading} className="mt-6 flex items-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 font-medium text-white transition hover:bg-blue-700 disabled:opacity-70">
-            {loading ? <LoaderCircle className="animate-spin" size={18} /> : <Save size={18} />}
-            {loading ? 'Enregistrement...' : 'Enregistrer'}
+          {message ? (
+            <div className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${message.includes('succès') ? 'border-green-200 bg-green-50 text-green-700' : 'border-red-200 bg-red-50 text-red-600'}`}>
+              {message}
+            </div>
+          ) : null}
+
+          <button
+            type="submit"
+            disabled={submitLoading}
+            className="mt-6 flex items-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {submitLoading ? <LoaderCircle className="animate-spin" size={18} /> : <Save size={18} />}
+            {submitLoading ? 'Enregistrement...' : 'Modifier le profil'}
           </button>
         </form>
 
@@ -173,27 +230,50 @@ export default function ProfilePage() {
 
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">Mot de passe actuel</label>
-            <input type="password" value={passwordForm.current_password} onChange={(e) => setPasswordForm({ ...passwordForm, current_password: e.target.value })} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+            <input
+              type="password"
+              value={passwordForm.current_password}
+              onChange={(e) => setPasswordForm({ ...passwordForm, current_password: e.target.value })}
+              className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+            />
             {passwordErrors.current_password ? <p className="mt-2 text-sm text-red-600">{passwordErrors.current_password}</p> : null}
           </div>
 
           <div className="mt-4">
             <label className="mb-2 block text-sm font-medium text-slate-700">Nouveau mot de passe</label>
-            <input type="password" value={passwordForm.new_password} onChange={(e) => setPasswordForm({ ...passwordForm, new_password: e.target.value })} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+            <input
+              type="password"
+              value={passwordForm.new_password}
+              onChange={(e) => setPasswordForm({ ...passwordForm, new_password: e.target.value })}
+              className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+            />
             {passwordErrors.new_password ? <p className="mt-2 text-sm text-red-600">{passwordErrors.new_password}</p> : null}
           </div>
 
           <div className="mt-4">
-            <label className="mb-2 block text-sm font-medium text-slate-700">Confirmer</label>
-            <input type="password" value={passwordForm.confirm_password} onChange={(e) => setPasswordForm({ ...passwordForm, confirm_password: e.target.value })} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+            <label className="mb-2 block text-sm font-medium text-slate-700">Confirmer le mot de passe</label>
+            <input
+              type="password"
+              value={passwordForm.confirm_password}
+              onChange={(e) => setPasswordForm({ ...passwordForm, confirm_password: e.target.value })}
+              className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+            />
             {passwordErrors.confirm_password ? <p className="mt-2 text-sm text-red-600">{passwordErrors.confirm_password}</p> : null}
           </div>
 
-          {passwordMessage ? <div className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${passwordMessage.includes('succès') ? 'border-green-200 bg-green-50 text-green-700' : 'border-red-200 bg-red-50 text-red-600'}`}>{passwordMessage}</div> : null}
+          {passwordMessage ? (
+            <div className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${passwordMessage.includes('succès') ? 'border-green-200 bg-green-50 text-green-700' : 'border-red-200 bg-red-50 text-red-600'}`}>
+              {passwordMessage}
+            </div>
+          ) : null}
 
-          <button type="submit" disabled={loading} className="mt-6 flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 font-medium text-white transition hover:bg-slate-800 disabled:opacity-70">
-            {loading ? <LoaderCircle className="animate-spin" size={18} /> : <LockKeyhole size={18} />}
-            {loading ? 'Traitement...' : 'Mettre à jour'}
+          <button
+            type="submit"
+            disabled={passwordLoading}
+            className="mt-6 flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {passwordLoading ? <LoaderCircle className="animate-spin" size={18} /> : <LockKeyhole size={18} />}
+            {passwordLoading ? 'Traitement...' : 'Changer le mot de passe'}
           </button>
         </form>
       </div>
