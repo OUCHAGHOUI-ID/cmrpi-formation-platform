@@ -156,11 +156,11 @@ export default function NotificationsPage() {
         const res = await api.get('/users');
         const data = res.data?.data || res.data || [];
         setUsers(Array.isArray(data) ? data : []);
-      } catch (err) {
+      } catch {
         // ignore
       }
     })();
-  }, []);
+  }, [refresh]);
 
   const stats = useMemo(() => {
     const total = notifications.length;
@@ -222,7 +222,7 @@ export default function NotificationsPage() {
 
   useEffect(() => {
     refresh();
-  }, []);
+  }, [refresh]);
 
   return (
     <div className="space-y-6">
@@ -237,7 +237,7 @@ export default function NotificationsPage() {
         <div className="flex items-center gap-3">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-            <input placeholder="Rechercher..." className="w-full min-w-[220px] rounded-[1.75rem] border border-slate-200 bg-slate-50 py-3 pl-12 pr-4 text-sm text-slate-900 outline-none" onChange={(e)=>{ const q=e.target.value.toLowerCase(); /* client filter */ refresh(); }} />
+            <input placeholder="Rechercher..." className="w-full min-w-[220px] rounded-[1.75rem] border border-slate-200 bg-slate-50 py-3 pl-12 pr-4 text-sm text-slate-900 outline-none" onChange={()=>{ refresh(); }} />
           </div>
           <button type="button" onClick={handleOpenCreate} className="inline-flex items-center justify-center rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
             <Plus className="mr-2 h-4 w-4" /> + Créer une notification

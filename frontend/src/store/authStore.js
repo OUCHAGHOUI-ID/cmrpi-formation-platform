@@ -8,7 +8,7 @@ const isTokenExpired = (token) => {
   try {
     const decoded = jwtDecode(token);
     return decoded?.exp ? decoded.exp * 1000 <= Date.now() : false;
-  } catch (error) {
+  } catch {
     return true;
   }
 };

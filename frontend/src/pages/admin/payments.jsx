@@ -138,7 +138,7 @@ export default function PaymentsPage() {
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const { payments, isLoading, error, search, setSearch, fetchPayments, stats, filtered } = usePayments();
+  const { payments: _payments, isLoading, error, search, setSearch, fetchPayments, stats, filtered } = usePayments();
 
   const handleValidate = async (payment) => {
     setIsMutating(true);

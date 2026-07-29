@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { LoaderCircle, UserCircle2, LockKeyhole, Save } from 'lucide-react';
+import { LoaderCircle, LockKeyhole, Save } from 'lucide-react';
 import { getProfile, updateProfile, changePassword } from '../services/profileService';
 
 export default function ProfilePage() {

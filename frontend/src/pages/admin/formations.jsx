@@ -7,7 +7,7 @@ import FormationDetailsModal from '../../components/formations/FormationDetailsM
 import FormationFormModal from '../../components/formations/FormationFormModal';
 import DeleteFormationDialog from '../../components/formations/DeleteFormationDialog';
 import useFormations from '../../hooks/useFormations';
-import formationService from '../../services/formation.service';
+// formationService not used directly in this page (use hook). Removed unused import.
 
 export default function FormationsPage() {
   const { formations, categories, isInitialLoading, isSubmitting, error, fetchFormations, getFormationById, createFormation, updateFormation, deleteFormation } = useFormations();

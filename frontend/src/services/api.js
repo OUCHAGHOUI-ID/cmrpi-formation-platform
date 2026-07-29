@@ -22,7 +22,7 @@ const getPersistedToken = () => {
     if (!persisted) return null;
     const parsed = JSON.parse(persisted);
     return parsed?.token || null;
-  } catch (error) {
+  } catch {
     return null;
   }
 };
@@ -32,7 +32,7 @@ const isTokenExpired = (token) => {
   try {
     const decoded = jwtDecode(token);
     return decoded?.exp ? decoded.exp * 1000 <= Date.now() : false;
-  } catch (error) {
+  } catch {
     return true;
   }
 };
@@ -40,7 +40,7 @@ const isTokenExpired = (token) => {
 const clearAuthState = () => {
   try {
     localStorage.removeItem('cmrpi-auth-storage');
-  } catch (error) {
+  } catch {
     // ignore localStorage errors
   }
 
