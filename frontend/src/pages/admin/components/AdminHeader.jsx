@@ -1,4 +1,4 @@
-import { useState } from 'react';
+// no local state required here
 import { Link, useOutletContext } from 'react-router-dom';
 import { Menu, Search } from 'lucide-react';
 import { useAuthStore } from '../../../store/authStore';
@@ -7,7 +7,6 @@ import NotificationBell from '../../../components/layout/NotificationBell';
 export default function AdminHeader() {
   const { toggleSidebar } = useOutletContext() ?? { toggleSidebar: () => {} };
   const user = useAuthStore((state) => state.user);
-  const [notifOpen, setNotifOpen] = useState(false);
   const initials = `${user?.first_name?.[0] || ''}${user?.last_name?.[0] || ''}`.toUpperCase();
 
   return (

@@ -8,6 +8,8 @@ import AdminHeader from './components/AdminHeader';
 import useCertificates from '../../hooks/useCertificates';
 import registrationService from '../../services/registration.service';
 import formationService from '../../services/formation.service';
+import paymentService from '../../services/payment.service';
+import sessionService from '../../services/session.service';
 
 const createSchema = z.object({
   learner: z.string().min(1, 'Veuillez sélectionner un apprenant.'),
@@ -32,23 +34,7 @@ function formatDate(value) {
   });
 }
 
-function getLearnerName(registration) {
-  const firstName = registration?.user?.first_name || registration?.learner?.first_name || registration?.first_name || '';
-  const lastName = registration?.user?.last_name || registration?.learner?.last_name || registration?.last_name || '';
-  return [firstName, lastName].filter(Boolean).join(' ').trim();
-}
 
-function getLearnerEmail(registration) {
-  return registration?.user?.email || registration?.learner?.email || registration?.email || '';
-}
-
-function getFormationName(registration) {
-  return registration?.session?.formation?.title || registration?.formation?.title || registration?.formation?.name || registration?.formation_name || registration?.formation_title || '-';
-}
-
-function getSessionName(registration) {
-  return registration?.session?.session_name || registration?.session_name || registration?.session?.name || registration?.session?.title || '-';
-}
 
 function getLearnerKey(registration) {
   const user = registration?.user || registration?.learner || registration?.apprenant || {};
@@ -69,9 +55,7 @@ function getRegistrationIdentity(registration) {
   return registration?.registration_id || registration?.id || registration?._id || null;
 }
 
-function getFormationIdFromRegistration(registration) {
-  return registration?.session?.formation_id || registration?.session?.formation?.formation_id || registration?.session?.formation?.id || registration?.formation_id || registration?.formation?.formation_id || registration?.formation?.id || null;
-}
+
 
 function getStatusBadge() {
   return { label: 'Émis', className: 'bg-emerald-100 text-emerald-700' };
@@ -307,9 +291,9 @@ export default function CertificatesPage() {
       setIsFormationsLoading(true);
       try {
         const [paymentsData, registrationsData, sessionsData, formationsData] = await Promise.all([
-          import('../../services/payment.service').then((module) => module.default.getAdminPayments()),
+          paymentService.getAdminPayments(),
           registrationService.getAdminRegistrations(),
-          import('../../services/session.service').then((module) => module.default.getSessions()),
+          sessionService.getSessions(),
           formationService.getFormations(),
         ]);
 

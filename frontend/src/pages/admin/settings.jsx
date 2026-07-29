@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShieldCheck, Globe2, Bell, Cpu, Save, Lock, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Globe2, Cpu, Save, Lock, ArrowRight } from 'lucide-react';
 import AdminHeader from './components/AdminHeader';
 
 const settingsData = {

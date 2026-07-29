@@ -35,7 +35,7 @@ export default function FormationFormModal({ isOpen, onClose, onSubmit, formatio
   const [selectedImage, setSelectedImage] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
 
-  const { register, handleSubmit, reset, formState: { errors }, setValue, watch } = useForm({
+  const { register, handleSubmit, reset, formState: { errors }, setValue } = useForm({
     defaultValues: {
       title: '',
       description: '',
@@ -47,7 +47,7 @@ export default function FormationFormModal({ isOpen, onClose, onSubmit, formatio
     },
   });
 
-  const watchedImage = watch('image');
+  // watch image is not needed directly here; remove to avoid unused variable
 
   useEffect(() => {
     if (!isOpen) {
@@ -119,7 +119,7 @@ export default function FormationFormModal({ isOpen, onClose, onSubmit, formatio
   const submitHandler = (values) => {
     const validationErrors = validateForm(values);
     if (Object.keys(validationErrors).length) {
-      Object.entries(validationErrors).forEach(([field, message]) => {
+      Object.entries(validationErrors).forEach(([field, _message]) => {
         setValue(field, values[field], { shouldDirty: true, shouldValidate: true });
       });
       return;

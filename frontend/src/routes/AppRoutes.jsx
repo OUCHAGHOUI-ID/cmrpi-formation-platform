@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AuthLayout from '../layouts/AuthLayout';
 import AdminLayout from '../layouts/AdminLayout';
+import ApprenantLayout from '../layouts/ApprenantLayout';
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import ProfilePage from '../pages/ProfilePage';
@@ -18,7 +19,16 @@ import CertificatesPage from '../pages/admin/certificates';
 import DocumentsPage from '../pages/admin/documents';
 import NotificationsPage from '../pages/admin/notifications';
 import Forbidden from '../pages/Forbidden';
-import StudentPage from '../pages/Apprenant';
+import DashboardApprenant from '../pages/apprenant/Dashboard';
+import ProfileApprenant from '../pages/apprenant/Profile';
+import FormationsApprenant from '../pages/apprenant/Formations';
+import SessionsApprenant from '../pages/apprenant/Sessions';
+import InscriptionsApprenant from '../pages/apprenant/Inscriptions';
+import PaiementsApprenant from '../pages/apprenant/Paiements';
+import CertificatsApprenant from '../pages/apprenant/Certificats';
+import DocumentsApprenant from '../pages/apprenant/Documents';
+import NotificationsApprenant from '../pages/apprenant/Notifications';
+import ParametresApprenant from '../pages/apprenant/Parametres';
 import PrivateRoute from './PrivateRoute';
 import AdminRoute from './AdminRoute';
 
@@ -53,8 +63,20 @@ export default function AppRoutes() {
       </Route>
       <Route path="/403" element={<Forbidden />} />
 
-      <Route element={<PrivateRoute />}>
-        <Route path="/apprenant/dashboard" element={<StudentPage />} />
+      <Route path="/apprenant" element={<PrivateRoute />}>
+        <Route element={<ApprenantLayout />}>
+          <Route index element={<Navigate to="/apprenant/dashboard" replace />} />
+          <Route path="dashboard" element={<DashboardApprenant />} />
+          <Route path="profile" element={<ProfileApprenant />} />
+          <Route path="formations" element={<FormationsApprenant />} />
+          <Route path="sessions" element={<SessionsApprenant />} />
+          <Route path="inscriptions" element={<InscriptionsApprenant />} />
+          <Route path="paiements" element={<PaiementsApprenant />} />
+          <Route path="certificats" element={<CertificatsApprenant />} />
+          <Route path="documents" element={<DocumentsApprenant />} />
+          <Route path="notifications" element={<NotificationsApprenant />} />
+          <Route path="parametres" element={<ParametresApprenant />} />
+        </Route>
       </Route>
 
       <Route path="/" element={<Home />} />
