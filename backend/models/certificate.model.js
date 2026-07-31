@@ -32,6 +32,7 @@ const getCertificateById = async (certificateId) => {
       c.issue_date,
       c.pdf_url,
       CONCAT(u.first_name, ' ', u.last_name) AS learner_name,
+      u.user_id,
       u.email,
       f.title AS formation_title,
       s.session_name
@@ -45,6 +46,31 @@ const getCertificateById = async (certificateId) => {
   `;
   const result = await pool.query(query, [certificateId]);
   return result.rows[0] || null;
+};
+
+const getCertificatesByUser = async (userId) => {
+  const query = `
+    SELECT
+      c.certificate_id,
+      c.registration_id,
+      c.certificate_number,
+      c.issue_date,
+      c.pdf_url,
+      CONCAT(u.first_name, ' ', u.last_name) AS learner_name,
+      u.user_id,
+      u.email,
+      f.title AS formation_title,
+      s.session_name
+    FROM certificates c
+    LEFT JOIN registrations r ON c.registration_id = r.registration_id
+    LEFT JOIN users u ON r.user_id = u.user_id
+    LEFT JOIN sessions s ON r.session_id = s.session_id
+    LEFT JOIN formations f ON s.formation_id = f.formation_id
+    WHERE u.user_id = $1
+    ORDER BY c.certificate_id
+  `;
+  const result = await pool.query(query, [userId]);
+  return result.rows;
 };
 
 const findByRegistrationId = async (registrationId) => {
@@ -109,6 +135,7 @@ const deleteCertificate = async (certificateId) => {
 
 module.exports = {
   getAllCertificates,
+  getCertificatesByUser,
   getCertificateById,
   findByRegistrationId,
   createCertificate,

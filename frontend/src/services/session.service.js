@@ -13,6 +13,11 @@ const normalizeSession = (item = {}) => {
     max_places: Number(item.max_places ?? 0),
     available_places: Number(item.available_places ?? 0),
     status: item.status || 'Ouverte',
+    formation_title: item.formation_title || item.formation?.title || '',
+    description: item.description || item.formation?.description || '',
+    category: item.category || item.formation?.category_name || item.formation?.category || '',
+    image: item.image || item.formation?.image || '',
+    location: item.location || item.formation?.location || item.lieu || '',
     created_at: item.created_at || null,
     updated_at: item.updated_at || null,
   };

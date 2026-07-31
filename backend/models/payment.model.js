@@ -29,6 +29,36 @@ const getAllPayments = async () => {
   return result.rows;
 };
 
+const getPaymentsByUser = async (userId) => {
+  const query = `
+    SELECT
+      p.payment_id,
+      p.amount,
+      p.payment_method,
+      p.transaction_reference,
+      p.payment_date,
+      p.status,
+      r.registration_id,
+      u.user_id,
+      u.first_name,
+      u.last_name,
+      u.email,
+      s.session_id,
+      s.session_name,
+      f.formation_id,
+      f.title AS formation_title
+    FROM payments p
+    JOIN registrations r ON p.registration_id = r.registration_id
+    JOIN users u ON r.user_id = u.user_id
+    JOIN sessions s ON r.session_id = s.session_id
+    JOIN formations f ON s.formation_id = f.formation_id
+    WHERE u.user_id = $1
+    ORDER BY p.payment_date DESC, p.payment_id DESC
+  `;
+  const result = await pool.query(query, [userId]);
+  return result.rows;
+};
+
 const getPaymentById = async (paymentId) => {
   const query = `
     SELECT
@@ -140,6 +170,7 @@ const findByRegistrationId = async (registrationId) => {
 
 module.exports = {
   getAllPayments,
+  getPaymentsByUser,
   getPaymentById,
   createPayment,
   updatePayment,

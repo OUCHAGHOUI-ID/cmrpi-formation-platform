@@ -11,11 +11,17 @@ exports.getAllPayments = async (req, res) => {
 
 exports.getPaymentById = async (req, res) => {
   try {
-    const payment = await paymentService.getPaymentById(req.params.id);
-    if (!payment) {
-      return res.status(404).json({ message: 'Paiement introuvable.' });
-    }
+    const payment = await paymentService.getPaymentById(req.params.id, req.user);
     res.status(200).json(payment);
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ message: error.message });
+  }
+};
+
+exports.getPaymentsByUser = async (req, res) => {
+  try {
+    const payments = await paymentService.getPaymentsByUser(req.user.user_id);
+    res.status(200).json(payments);
   } catch (error) {
     res.status(error.statusCode || 500).json({ message: error.message });
   }

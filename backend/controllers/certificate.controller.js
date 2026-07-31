@@ -2,7 +2,10 @@ const certificateService = require('../services/certificate.service');
 
 exports.getAllCertificates = async (req, res) => {
   try {
-    const certificates = await certificateService.getAllCertificates();
+    const certificates = req.user.role_name === 'Administrateur'
+      ? await certificateService.getAllCertificates()
+      : await certificateService.getCertificatesByUser(req.user.user_id);
+
     res.status(200).json(certificates);
   } catch (error) {
     res.status(error.statusCode || 500).json({ message: error.message });
@@ -11,10 +14,7 @@ exports.getAllCertificates = async (req, res) => {
 
 exports.getCertificateById = async (req, res) => {
   try {
-    const certificate = await certificateService.getCertificateById(req.params.id);
-    if (!certificate) {
-      return res.status(404).json({ message: 'Certificat introuvable.' });
-    }
+    const certificate = await certificateService.getCertificateById(req.params.id, req.user);
     res.status(200).json(certificate);
   } catch (error) {
     res.status(error.statusCode || 500).json({ message: error.message });
@@ -23,7 +23,7 @@ exports.getCertificateById = async (req, res) => {
 
 exports.createCertificate = async (req, res) => {
   try {
-    const certificate = await certificateService.createCertificate(req.body);
+    const certificate = await certificateService.createCertificate(req.body, req.user);
     res.status(201).json(certificate);
   } catch (error) {
     res.status(error.statusCode || 500).json({ message: error.message });

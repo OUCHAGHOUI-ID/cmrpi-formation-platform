@@ -1,13 +1,44 @@
 const { pool } = require('../config/db');
 
 const getAllSessions = async () => {
-  const query = 'SELECT * FROM sessions ORDER BY session_id';
+  const query = `
+    SELECT
+      s.*,
+      f.title AS formation_title,
+      f.description,
+      f.image,
+      NULL AS location,
+      c.category_name AS category
+    FROM sessions s
+    LEFT JOIN formations f
+      ON s.formation_id = f.formation_id
+    LEFT JOIN categories c
+      ON f.category_id = c.category_id
+    ORDER BY s.session_id
+  `;
+
   const result = await pool.query(query);
   return result.rows;
 };
 
 const getSessionById = async (sessionId) => {
-  const query = 'SELECT * FROM sessions WHERE session_id = $1 LIMIT 1';
+  const query = `
+    SELECT
+      s.*,
+      f.title AS formation_title,
+      f.description,
+      f.image,
+      NULL AS location,
+      c.category_name AS category
+    FROM sessions s
+    LEFT JOIN formations f
+      ON s.formation_id = f.formation_id
+    LEFT JOIN categories c
+      ON f.category_id = c.category_id
+    WHERE s.session_id = $1
+    LIMIT 1
+  `;
+
   const result = await pool.query(query, [sessionId]);
   return result.rows[0] || null;
 };

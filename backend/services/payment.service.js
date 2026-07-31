@@ -5,8 +5,25 @@ exports.getAllPayments = async () => {
   return await paymentModel.getAllPayments();
 };
 
-exports.getPaymentById = async (paymentId) => {
-  return await paymentModel.getPaymentById(paymentId);
+exports.getPaymentsByUser = async (userId) => {
+  return await paymentModel.getPaymentsByUser(userId);
+};
+
+exports.getPaymentById = async (paymentId, user) => {
+  const payment = await paymentModel.getPaymentById(paymentId);
+  if (!payment) {
+    const error = new Error('Paiement introuvable.');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (user.role_name !== 'Administrateur' && payment.user_id !== user.user_id) {
+    const error = new Error('Action non autorisée.');
+    error.statusCode = 403;
+    throw error;
+  }
+
+  return payment;
 };
 
 exports.createPayment = async (data) => {

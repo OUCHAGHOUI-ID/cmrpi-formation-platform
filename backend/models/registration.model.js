@@ -29,10 +29,15 @@ const getAllRegistrations = async () => {
 
 const getRegistrationsByUser = async (userId) => {
   const query = `
-    SELECT *
-    FROM registrations
-    WHERE user_id = $1
-    ORDER BY registration_id
+    SELECT
+      r.*, 
+      s.session_name,
+      f.title AS formation_title
+    FROM registrations r
+    INNER JOIN sessions s ON r.session_id = s.session_id
+    INNER JOIN formations f ON s.formation_id = f.formation_id
+    WHERE r.user_id = $1
+    ORDER BY r.registration_id
   `;
   const result = await pool.query(query, [userId]);
   return result.rows;

@@ -6,6 +6,11 @@ const paymentService = {
 		return response.data?.data || response.data || [];
 	},
 
+	async getMyPayments() {
+		const response = await api.get('/payments/user');
+		return response.data?.data || response.data || [];
+	},
+
 	async getPaymentById(id) {
 		const response = await api.get(`/payments/${id}`);
 		return response.data?.data || response.data || {};

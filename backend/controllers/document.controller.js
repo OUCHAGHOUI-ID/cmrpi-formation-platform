@@ -2,7 +2,9 @@ const documentService = require('../services/document.service');
 
 exports.getAllDocuments = async (req, res) => {
   try {
-    const documents = await documentService.getAllDocuments();
+    const documents = req.user.role_name === 'Administrateur'
+      ? await documentService.getAllDocuments()
+      : await documentService.getDocumentsByUser(req.user.user_id);
     res.status(200).json(documents);
   } catch (error) {
     res.status(error.statusCode || 500).json({ message: error.message });
@@ -11,7 +13,7 @@ exports.getAllDocuments = async (req, res) => {
 
 exports.getDocumentById = async (req, res) => {
   try {
-    const document = await documentService.getDocumentById(req.params.id);
+    const document = await documentService.getDocumentById(req.params.id, req.user);
     if (!document) {
       return res.status(404).json({ message: 'Document introuvable.' });
     }
