@@ -17,7 +17,6 @@ const normalizeSession = (item = {}) => {
     description: item.description || item.formation?.description || '',
     category: item.category || item.formation?.category_name || item.formation?.category || '',
     image: item.image || item.formation?.image || '',
-    location: item.location || item.formation?.location || item.lieu || '',
     created_at: item.created_at || null,
     updated_at: item.updated_at || null,
   };

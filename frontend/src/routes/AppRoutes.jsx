@@ -7,6 +7,11 @@ import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import ProfilePage from '../pages/ProfilePage';
 import Home from '../pages/Home';
+import FormationDetails from '../pages/FormationDetails';
+import FormationRegistrationStep from '../pages/FormationRegistrationStep';
+import FormationRegistrationConfirmation from '../pages/FormationRegistrationConfirmation';
+import PaymentPage from '../pages/PaymentPage';
+import RegistrationConfirmation from '../pages/RegistrationConfirmation';
 import DashboardPage from '../pages/admin/dashboard';
 import SettingsPage from '../pages/admin/settings';
 import UsersPage from '../pages/admin/users';
@@ -79,6 +84,12 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
+      <Route path="/formations/:id" element={<FormationDetails />} />
+      <Route path="/formations/:id/inscription" element={<FormationRegistrationStep />} />
+      <Route path="/formations/:id/inscription/confirmation" element={<FormationRegistrationConfirmation />} />
+      <Route path="/payment/:registrationId" element={<PaymentPage />} />
+      <Route path="/inscription/confirmation/:registrationId" element={<RegistrationConfirmation />} />
+      <Route path="/registration-confirmation/:registrationId" element={<RegistrationConfirmation />} />
       <Route path="/" element={<Home />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

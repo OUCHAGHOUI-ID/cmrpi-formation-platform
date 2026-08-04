@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { RefreshCcw, Search } from 'lucide-react';
-import sessionService from '../../services/sessionService';
+import registrationService from '../../services/registration.service';
+import sessionService from '../../services/session.service';
 import SessionTable from './components/SessionTable';
 
 const FILTERS = [
@@ -34,10 +35,31 @@ export default function MesSessions() {
     setError('');
 
     try {
-      const data = await sessionService.getSessions();
-      setSessions(Array.isArray(data) ? data : []);
+      const registrations = await registrationService.getMyRegistrations();
+      const uniqueRegistrations = Array.isArray(registrations)
+        ? Array.from(new Map(registrations.map((item) => [String(item.session_id), item])).values())
+        : [];
+
+      const enrichedSessions = await Promise.all(
+        uniqueRegistrations.map(async (registration) => {
+          const session = await sessionService.getSessionById(registration.session_id);
+          return {
+            ...registration,
+            session_name: registration.session_name || session.session_name,
+            formation_title: registration.formation_title || session.formation_title || session.formation?.title || '',
+            start_date: session.start_date || registration.start_date,
+            end_date: session.end_date || registration.end_date,
+            max_places: session.max_places,
+            available_places: session.available_places,
+            session_status: session.status,
+            registration_status: registration.status,
+          };
+        })
+      );
+
+      setSessions(enrichedSessions.filter((item) => item && item.session_id));
     } catch (err) {
-      setError(err?.message || 'Impossible de charger les sessions.');
+      setError(err?.message || 'Impossible de charger vos sessions.');
       setSessions([]);
     } finally {
       setIsLoading(false);
@@ -50,10 +72,12 @@ export default function MesSessions() {
 
   const filteredSessions = useMemo(() => {
     const query = search.trim().toLowerCase();
+
     return sessions.filter((session) => {
-      const text = `${session.formation_title || session.formation?.title || ''}`.toLowerCase();
-      const matchesSearch = query ? text.includes(query) : true;
-      const statusKey = getStatusKey(session.status);
+      const formationText = `${session.formation_title || session.formation?.title || ''}`.toLowerCase();
+      const sessionText = `${session.session_name || ''}`.toLowerCase();
+      const matchesSearch = query ? formationText.includes(query) || sessionText.includes(query) : true;
+      const statusKey = getStatusKey(session.session_status || session.session?.status || '');
       const matchesFilter = filter === 'all' ? true : statusKey === filter;
       return matchesSearch && matchesFilter;
     });
@@ -70,12 +94,7 @@ export default function MesSessions() {
   }, [filteredSessions, page]);
 
   const handleView = (session) => {
-    navigate(`/apprenant/sessions/${session.id || session.session_id}`);
-  };
-
-  const handleRegister = (session) => {
-    if (getStatusKey(session.status) !== 'open') return;
-    navigate(`/apprenant/inscriptions/create/${session.id || session.session_id}`);
+    navigate(`/apprenant/sessions/${session.session_id}`);
   };
 
   return (
@@ -159,12 +178,19 @@ export default function MesSessions() {
       ) : filteredSessions.length === 0 ? (
         <div className="rounded-[2rem] border border-slate-200/80 bg-white p-12 text-center shadow-sm shadow-slate-200/30">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 text-3xl">📅</div>
-          <h2 className="mt-6 text-2xl font-semibold text-slate-950">Aucune session disponible.</h2>
-          <p className="mt-3 text-sm text-slate-600">Aucune session ne correspond à votre recherche ou à votre filtre actuel.</p>
+          <h2 className="mt-6 text-2xl font-semibold text-slate-950">Vous n'avez encore aucune session.</h2>
+          <p className="mt-3 text-sm text-slate-600">Découvrez nos formations pour choisir une session.</p>
+          <button
+            type="button"
+            onClick={() => navigate('/formations')}
+            className="mt-6 inline-flex items-center justify-center rounded-3xl bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+          >
+            Voir les formations
+          </button>
         </div>
       ) : (
         <>
-          <SessionTable sessions={pagedSessions} onView={handleView} onRegister={handleRegister} />
+          <SessionTable sessions={pagedSessions} onView={handleView} />
           {totalPages > 1 && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2rem] border border-slate-200/80 bg-white p-4 text-sm shadow-sm shadow-slate-200/30">
               <p className="text-slate-600">Page {page} sur {totalPages}</p>

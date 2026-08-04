@@ -7,7 +7,6 @@ const getAllSessions = async () => {
       f.title AS formation_title,
       f.description,
       f.image,
-      NULL AS location,
       c.category_name AS category
     FROM sessions s
     LEFT JOIN formations f
@@ -28,7 +27,6 @@ const getSessionById = async (sessionId) => {
       f.title AS formation_title,
       f.description,
       f.image,
-      NULL AS location,
       c.category_name AS category
     FROM sessions s
     LEFT JOIN formations f

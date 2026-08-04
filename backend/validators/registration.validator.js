@@ -12,6 +12,10 @@ exports.validateRegistration = [
   body('session_id')
     .isInt({ min: 1 })
     .withMessage('Session invalide.'),
+  body('formation_id')
+    .optional()
+    .isInt({ min: 1 })
+    .withMessage('Formation invalide.'),
   body('status')
     .optional()
     .isIn([

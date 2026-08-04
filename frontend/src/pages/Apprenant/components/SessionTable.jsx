@@ -1,6 +1,6 @@
 import SessionRow from './SessionRow';
 
-export default function SessionTable({ sessions, onView, onRegister }) {
+export default function SessionTable({ sessions, onView }) {
   return (
     <div className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-sm shadow-slate-200/40">
       <div className="overflow-x-auto">
@@ -18,10 +18,9 @@ export default function SessionTable({ sessions, onView, onRegister }) {
           <tbody>
             {sessions.map((session) => (
               <SessionRow
-                key={session.id || session.session_id}
+                key={session.session_id || session.registration_id}
                 session={session}
                 onView={() => onView(session)}
-                onRegister={() => onRegister(session)}
               />
             ))}
           </tbody>

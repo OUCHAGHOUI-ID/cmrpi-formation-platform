@@ -156,6 +156,33 @@ const deletePayment = async (paymentId) => {
   return result.rowCount > 0;
 };
 
+const getPaymentsByRegistrationId = async (registrationId) => {
+  const query = `
+    SELECT
+      p.payment_id,
+      p.amount,
+      p.payment_method,
+      p.transaction_reference,
+      p.payment_date,
+      p.status,
+      r.registration_id,
+      r.user_id,
+      s.session_id,
+      s.session_name,
+      f.formation_id,
+      f.title AS formation_title
+    FROM payments p
+    JOIN registrations r ON p.registration_id = r.registration_id
+    JOIN sessions s ON r.session_id = s.session_id
+    JOIN formations f ON s.formation_id = f.formation_id
+    WHERE p.registration_id = $1
+    ORDER BY p.payment_date DESC, p.payment_id DESC
+  `;
+
+  const result = await pool.query(query, [registrationId]);
+  return result.rows;
+};
+
 const findByRegistrationId = async (registrationId) => {
   const query = `
     SELECT *
@@ -175,5 +202,6 @@ module.exports = {
   createPayment,
   updatePayment,
   deletePayment,
+  getPaymentsByRegistrationId,
   findByRegistrationId,
 };
