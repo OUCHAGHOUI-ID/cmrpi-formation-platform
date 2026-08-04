@@ -28,6 +28,37 @@ export default function LoginPage() {
     return Object.keys(nextErrors).length === 0;
   };
 
+  const resolvePendingRegistration = (roleName) => {
+    const raw = sessionStorage.getItem('pendingRegistration');
+    if (!raw) return null;
+
+    let parsed = null;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      sessionStorage.removeItem('pendingRegistration');
+      return null;
+    }
+
+    const formationId = parsed?.formationId;
+    const validFormationId = formationId !== undefined && formationId !== null && String(formationId).trim() !== '';
+    if (!validFormationId) {
+      sessionStorage.removeItem('pendingRegistration');
+      return null;
+    }
+
+    const normalizedRole = (roleName || '').toString().toLowerCase();
+    const isApprenant = normalizedRole.includes('apprenant') || normalizedRole.includes('étudiant') || normalizedRole.includes('etudiant');
+
+    if (!isApprenant) {
+      sessionStorage.removeItem('pendingRegistration');
+      return null;
+    }
+
+    sessionStorage.removeItem('pendingRegistration');
+    return String(formationId);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setServerError('');
@@ -36,6 +67,13 @@ export default function LoginPage() {
     try {
       const data = await login(form);
       const roleName = data?.user?.role_name || data?.user?.role || '';
+      const pendingFormationId = resolvePendingRegistration(roleName);
+
+      if (pendingFormationId) {
+        navigate(`/formations/${pendingFormationId}/inscription`, { replace: true });
+        return;
+      }
+
       const destination = getDashboardPath(roleName);
       navigate(destination, { replace: true });
     } catch (error) {

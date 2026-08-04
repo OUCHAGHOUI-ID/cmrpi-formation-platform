@@ -1,10 +1,5 @@
-import React from 'react'
+import MesFormations from './MesFormations';
 
 export default function FormationsApprenant() {
-  return (
-    <div>
-      <h1 className="text-2xl font-semibold">Mes formations</h1>
-      <div className="mt-4 p-4 bg-white rounded shadow">Liste des formations</div>
-    </div>
-  )
+  return <MesFormations />;
 }

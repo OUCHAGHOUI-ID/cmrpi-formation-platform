@@ -59,7 +59,7 @@ const uploadIfMultipart = (req, res, next) => {
   return next();
 };
 
-router.get('/', verifyToken, isAdmin, documentController.getAllDocuments);
+router.get('/', verifyToken, documentController.getAllDocuments);
 router.get('/:id', verifyToken, documentController.getDocumentById);
 router.post('/', verifyToken, isAdmin, uploadIfMultipart, documentValidator.validateDocument, documentController.createDocument);
 router.put('/:id', verifyToken, isAdmin, uploadIfMultipart, documentValidator.validateDocument, documentController.updateDocument);

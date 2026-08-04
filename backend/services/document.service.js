@@ -13,8 +13,23 @@ exports.getAllDocuments = async () => {
   return await documentModel.getAllDocuments();
 };
 
-exports.getDocumentById = async (documentId) => {
-  return await documentModel.getDocumentById(documentId);
+exports.getDocumentsByUser = async (userId) => {
+  return await documentModel.getDocumentsByUser(userId);
+};
+
+exports.getDocumentById = async (documentId, user) => {
+  const document = await documentModel.getDocumentById(documentId);
+  if (!document) {
+    return null;
+  }
+
+  if (user.role_name !== 'Administrateur' && document.user_id !== user.user_id) {
+    const error = new Error('Action non autorisée.');
+    error.statusCode = 403;
+    throw error;
+  }
+
+  return document;
 };
 
 exports.createDocument = async (data) => {

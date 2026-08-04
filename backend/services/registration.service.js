@@ -1,6 +1,11 @@
 const registrationModel = require('../models/registration.model');
 const sessionModel = require('../models/session.model');
 
+const isSessionOpen = (status) => {
+  const normalized = (status || '').toString().toLowerCase();
+  return normalized.includes('ouverte') || normalized.includes('open');
+};
+
 exports.getAllRegistrations = async () => {
   return await registrationModel.getAllRegistrations();
 };
@@ -17,8 +22,20 @@ exports.createRegistration = async (data, userId) => {
     throw error;
   }
 
+  if (data.formation_id && String(session.formation_id) !== String(data.formation_id)) {
+    const error = new Error('Cette session ne correspond pas à la formation sélectionnée.');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (!isSessionOpen(session.status)) {
+    const error = new Error('Cette session n’est plus disponible.');
+    error.statusCode = 400;
+    throw error;
+  }
+
   if (session.available_places <= 0) {
-    const error = new Error('Plus de places disponibles pour cette session.');
+    const error = new Error('Cette session est complète.');
     error.statusCode = 400;
     throw error;
   }

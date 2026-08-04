@@ -80,15 +80,38 @@ exports.getAllCertificates = async () => {
   return await certificateModel.getAllCertificates();
 };
 
-exports.getCertificateById = async (certificateId) => {
-  return await certificateModel.getCertificateById(certificateId);
+exports.getCertificatesByUser = async (userId) => {
+  return await certificateModel.getCertificatesByUser(userId);
 };
 
-exports.createCertificate = async (data) => {
+exports.getCertificateById = async (certificateId, user) => {
+  const certificate = await certificateModel.getCertificateById(certificateId);
+  if (!certificate) {
+    const error = new Error('Certificat introuvable.');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (user.role_name !== 'Administrateur' && certificate.user_id !== user.user_id) {
+    const error = new Error('Action non autorisée.');
+    error.statusCode = 403;
+    throw error;
+  }
+
+  return certificate;
+};
+
+exports.createCertificate = async (data, user) => {
   const registration = await registrationModel.getById(data.registration_id);
   if (!registration) {
     const error = new Error('Inscription introuvable.');
     error.statusCode = 404;
+    throw error;
+  }
+
+  if (user.role_name !== 'Administrateur' && registration.user_id !== user.user_id) {
+    const error = new Error('Action non autorisée.');
+    error.statusCode = 403;
     throw error;
   }
 

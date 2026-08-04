@@ -29,10 +29,18 @@ const getAllRegistrations = async () => {
 
 const getRegistrationsByUser = async (userId) => {
   const query = `
-    SELECT *
-    FROM registrations
-    WHERE user_id = $1
-    ORDER BY registration_id
+    SELECT
+      r.*, 
+      s.session_name,
+      s.start_date,
+      s.end_date,
+      f.title AS formation_title,
+      f.price AS formation_price
+    FROM registrations r
+    INNER JOIN sessions s ON r.session_id = s.session_id
+    INNER JOIN formations f ON s.formation_id = f.formation_id
+    WHERE r.user_id = $1
+    ORDER BY r.registration_id
   `;
   const result = await pool.query(query, [userId]);
   return result.rows;
@@ -46,6 +54,26 @@ const findBySessionAndUser = async (sessionId, userId) => {
     LIMIT 1
   `;
   const result = await pool.query(query, [sessionId, userId]);
+  return result.rows[0] || null;
+};
+
+const getByIdWithDetails = async (registrationId) => {
+  const query = `
+    SELECT
+      r.*, 
+      s.session_name,
+      s.start_date,
+      s.end_date,
+      f.formation_id,
+      f.title AS formation_title,
+      f.price AS formation_price
+    FROM registrations r
+    INNER JOIN sessions s ON r.session_id = s.session_id
+    INNER JOIN formations f ON s.formation_id = f.formation_id
+    WHERE r.registration_id = $1
+    LIMIT 1
+  `;
+  const result = await pool.query(query, [registrationId]);
   return result.rows[0] || null;
 };
 
@@ -99,6 +127,7 @@ module.exports = {
   getRegistrationsByUser,
   findBySessionAndUser,
   getById,
+  getByIdWithDetails,
   createRegistration,
   deleteRegistration,
   updateStatus,

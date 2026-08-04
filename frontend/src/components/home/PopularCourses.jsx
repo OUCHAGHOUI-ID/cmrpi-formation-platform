@@ -1,113 +1,121 @@
-import React from 'react';
-import { Star, Clock, Award, Users, ArrowRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Clock, Award, Users, Loader2 } from 'lucide-react';
+import formationService from '../../services/formation.service';
 import './PopularCourses.css';
 
-const coursesData = [
-  {
-    id: 1,
-    title: 'Intelligence Artificielle & Machine Learning',
-    category: 'Intelligence Artificielle',
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=700&q=85',
-    rating: 4.8,
-    reviews: 124,
-    duration: '40h',
-    level: 'Avancé',
-    places: '15/20',
-    price: '2 500 MAD',
-  },
-  {
-    id: 2,
-    title: 'Gestion de Projet Agile & Scrum',
-    category: 'Gestion de Projet',
-    image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=700&q=85',
-    rating: 4.6,
-    reviews: 89,
-    duration: '24h',
-    level: 'Intermédiaire',
-    places: '22/25',
-    price: '1 800 MAD',
-  },
-  {
-    id: 3,
-    title: 'Data Science avec Python',
-    category: 'Data Science',
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=85',
-    rating: 4.7,
-    reviews: 67,
-    duration: '35h',
-    level: 'Intermédiaire',
-    places: '12/18',
-    price: '2 200 MAD',
-  },
-];
-
 export default function PopularCourses() {
+  const [formations, setFormations] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadFormations() {
+      setIsLoading(true);
+      setError('');
+
+      try {
+        const data = await formationService.getFormations();
+        if (!mounted) return;
+        setFormations(Array.isArray(data) ? data : []);
+      } catch (err) {
+        if (!mounted) return;
+        setFormations([]);
+        setError(err?.message || 'Impossible de charger les formations.');
+      } finally {
+        if (mounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadFormations();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
-    <section className="popular-courses">
+    <section className="popular-courses" id="formations">
       <div className="courses-container">
         <div className="section-header">
           <h2>Formations Populaires</h2>
           <p>Découvrez les formations les plus demandées par nos apprenants</p>
         </div>
 
-        <div className="courses-grid">
-          {coursesData.map((course) => (
-            <div key={course.id} className="course-card">
-              <div className="course-image-wrapper">
-                <img src={course.image} alt={course.title} className="course-image" />
-                <span className="course-badge-category">{course.category}</span>
-                <span className="course-badge-status">Actif</span>
-              </div>
-
-              <div className="course-content">
-                <h3>{course.title}</h3>
-
-                <div className="course-rating">
-                  <div className="stars">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        size={16}
-                        className={i < Math.floor(course.rating) ? 'filled' : ''}
-                      />
-                    ))}
+        {isLoading ? (
+          <div className="courses-status-message">
+            <Loader2 className="status-loader" />
+            <p>Chargement des formations...</p>
+          </div>
+        ) : error ? (
+          <div className="courses-status-message error">
+            <p>Impossible de charger les formations.</p>
+            <p className="error-detail">{error}</p>
+          </div>
+        ) : formations.length === 0 ? (
+          <div className="courses-status-message empty">
+            <p>Aucune formation disponible.</p>
+          </div>
+        ) : (
+          <>
+            <div className="courses-grid">
+              {formations.map((course) => (
+                <div key={course.id || course.formation_id || course.title} className="course-card">
+                  <div className="course-image-wrapper">
+                    {course.image ? (
+                      <img src={course.image} alt={course.title || 'Formation'} className="course-image" />
+                    ) : (
+                      <div className="course-image-placeholder">Image indisponible</div>
+                    )}
+                    {course.category_name ? (
+                      <span className="course-badge-category">{course.category_name}</span>
+                    ) : null}
+                    {course.status ? (
+                      <span className="course-badge-status">{course.status}</span>
+                    ) : null}
                   </div>
-                  <span className="review-count">({course.reviews} avis)</span>
+
+                  <div className="course-content">
+                    <h3>{course.title || 'Formation'}</h3>
+                    {course.description ? <p className="course-description">{course.description}</p> : null}
+
+                    <div className="course-meta">
+                      {course.duration ? (
+                        <div className="meta-item">
+                          <Clock size={18} />
+                          <span>{course.duration}</span>
+                        </div>
+                      ) : null}
+                      {course.level ? (
+                        <div className="meta-item">
+                          <Award size={18} />
+                          <span>{course.level}</span>
+                        </div>
+                      ) : null}
+                      {course.price !== undefined && course.price !== null ? (
+                        <div className="meta-item">
+                          <Users size={18} />
+                          <span>{typeof course.price === 'number' ? `${course.price} MAD` : course.price}</span>
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div className="course-footer">
+                      <Link to={`/formations/${course.id || course.formation_id}`} className="btn-details inline-flex items-center gap-2">
+                        Voir détails
+                        <ArrowRight size={18} />
+                      </Link>
+                    </div>
+                  </div>
                 </div>
-
-                <div className="course-meta">
-                  <div className="meta-item">
-                    <Clock size={18} />
-                    <span>{course.duration}</span>
-                  </div>
-                  <div className="meta-item">
-                    <Award size={18} />
-                    <span>{course.level}</span>
-                  </div>
-                  <div className="meta-item">
-                    <Users size={18} />
-                    <span>{course.places}</span>
-                  </div>
-                </div>
-
-                <div className="course-footer">
-                  <span className="course-price">{course.price}</span>
-                  <button className="btn-details">
-                    Voir détails
-                    <ArrowRight size={18} />
-                  </button>
-                </div>
-              </div>
+              ))}
             </div>
-          ))}
-        </div>
-
-        <div className="courses-footer">
-          <button className="btn-view-all">
-            Voir tout
-            <ArrowRight size={20} />
-          </button>
-        </div>
+          </>
+        )}
       </div>
     </section>
   );
