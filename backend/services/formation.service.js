@@ -1,4 +1,6 @@
 const formationModel = require("../models/formation.model");
+const notificationService = require('./notification.service');
+const userModel = require('../models/user.model');
 
 exports.getAllFormations = async () => {
   return await formationModel.getAllFormations();
@@ -7,6 +9,8 @@ exports.getAllFormations = async () => {
 exports.getFormationById = async (formationId) => {
   return await formationModel.getFormationById(formationId);
 };
+
+// createFormation implemented below with notifications
 
 exports.createFormation = async (data) => {
   const existing = await formationModel.findByTitle(data.title);
@@ -17,7 +21,19 @@ exports.createFormation = async (data) => {
     throw error;
   }
 
-  return await formationModel.createFormation(data);
+  const created = await formationModel.createFormation(data);
+
+  (async () => {
+    try {
+      await notificationService.notifyFormationCreated({
+        formationTitle: created.title,
+      });
+    } catch (err) {
+      console.error('❌ Erreur notifications création formation :', err);
+    }
+  })();
+
+  return created;
 };
 
 exports.updateFormation = async (formationId, data) => {
@@ -37,7 +53,20 @@ exports.updateFormation = async (formationId, data) => {
     throw error;
   }
 
-  return await formationModel.updateFormation(formationId, data);
+  const updated = await formationModel.updateFormation(formationId, data);
+
+  (async () => {
+    try {
+      await notificationService.notifyAdmins(
+        'Formation mise à jour',
+        `La formation ${updated.title} a été mise à jour.`
+      );
+    } catch (err) {
+      console.error('❌ Erreur notifications mise à jour formation :', err);
+    }
+  })();
+
+  return updated;
 };
 
 exports.deleteFormation = async (formationId) => {
@@ -49,5 +78,20 @@ exports.deleteFormation = async (formationId) => {
     throw error;
   }
 
-  return await formationModel.deleteFormation(formationId);
+  const deleted = await formationModel.deleteFormation(formationId);
+
+  if (deleted) {
+    (async () => {
+      try {
+        await notificationService.notifyAdmins(
+          'Formation supprimée',
+          `La formation ${formation.title} a été supprimée.`
+        );
+      } catch (err) {
+        console.error('❌ Erreur notifications suppression formation :', err);
+      }
+    })();
+  }
+
+  return deleted;
 };

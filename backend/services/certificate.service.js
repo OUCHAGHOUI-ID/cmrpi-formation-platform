@@ -4,6 +4,7 @@ const { pool } = require('../config/db');
 const certificateModel = require('../models/certificate.model');
 const registrationModel = require('../models/registration.model');
 const paymentModel = require('../models/payment.model');
+const notificationService = require('./notification.service');
 
 const ensureCertificateDirectory = () => {
   const dirPath = path.join(__dirname, '..', 'uploads', 'certificates');
@@ -165,7 +166,22 @@ exports.createCertificate = async (data, user) => {
     pdf_url: pdfUrl,
   };
 
-  return await certificateModel.createCertificate(payload);
+  const created = await certificateModel.createCertificate(payload);
+
+  (async () => {
+    try {
+      if (registration && registration.user_id) {
+        await notificationService.notifyCertificateCreated({
+          userId: Number(registration.user_id),
+          formationTitle,
+        });
+      }
+    } catch (err) {
+      console.error('❌ Erreur notifications certificat :', err);
+    }
+  })();
+
+  return created;
 };
 
 exports.updateCertificate = async (certificateId, data) => {

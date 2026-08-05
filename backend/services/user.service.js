@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const userModel = require('../models/user.model');
 const roleModel = require('../models/role.model');
+const notificationService = require('./notification.service');
 
 exports.getAllUsers = async () => {
   return await userModel.getAllUsers();
@@ -38,6 +39,17 @@ exports.createUser = async (data) => {
     profile_image: data.photo_url || data.profile_image,
     is_active: data.status === 'actif' || data.status === true || data.status === 'true',
   });
+
+  (async () => {
+    try {
+      await notificationService.notifyUserCreated({
+        userId: Number(user.user_id),
+        userName: `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Apprenant',
+      });
+    } catch (err) {
+      console.error('❌ Erreur notification nouvel utilisateur :', err);
+    }
+  })();
 
   return await userModel.getUserById(user.user_id);
 };

@@ -1,5 +1,7 @@
 const sessionModel = require('../models/session.model');
 const formationModel = require('../models/formation.model');
+const registrationModel = require('../models/registration.model');
+const notificationService = require('./notification.service');
 
 exports.getAllSessions = async () => {
   return await sessionModel.getAllSessions();
@@ -24,7 +26,29 @@ exports.createSession = async (data) => {
     throw error;
   }
 
-  return await sessionModel.createSession(data);
+  const created = await sessionModel.createSession(data);
+
+  /* Notifications: notifier les apprenants inscrits à la formation */
+  (async () => {
+    try {
+      const regs = await registrationModel.getRegistrationsByFormationId(data.formation_id);
+      const userIds = Array.from(new Set((regs || []).map(r => r.user_id).filter(Boolean)));
+      const formation = await formationModel.getFormationById(data.formation_id);
+      const formationTitle = formation?.title || 'la formation';
+
+      if (userIds.length > 0) {
+        await notificationService.notifySessionCreated({
+          userIds,
+          formationTitle,
+          sessionName: data.session_name,
+        });
+      }
+    } catch (err) {
+      console.error('❌ Erreur notifications création session :', err);
+    }
+  })();
+
+  return created;
 };
 
 exports.updateSession = async (sessionId, data) => {
@@ -42,7 +66,29 @@ exports.updateSession = async (sessionId, data) => {
     throw error;
   }
 
-  return await sessionModel.updateSession(sessionId, data);
+  const updated = await sessionModel.updateSession(sessionId, data);
+
+  /* Notifications: sessions modifiées -> notifier inscrits à la session */
+  (async () => {
+    try {
+      const regs = await registrationModel.getRegistrationsBySessionId(sessionId);
+      const userIds = Array.from(new Set((regs || []).map(r => r.user_id).filter(Boolean)));
+      const formationTitle = session?.formation_title || 'la formation';
+      const sessionName = data.session_name || session?.session_name;
+
+      if (userIds.length > 0) {
+        await notificationService.notifySessionUpdated({
+          userIds,
+          formationTitle,
+          sessionName,
+        });
+      }
+    } catch (err) {
+      console.error('❌ Erreur notifications mise à jour session :', err);
+    }
+  })();
+
+  return updated;
 };
 
 exports.deleteSession = async (sessionId) => {
@@ -53,5 +99,27 @@ exports.deleteSession = async (sessionId) => {
     throw error;
   }
 
-  return await sessionModel.deleteSession(sessionId);
+  const deleted = await sessionModel.deleteSession(sessionId);
+
+  if (deleted) {
+    (async () => {
+      try {
+        const regs = await registrationModel.getRegistrationsBySessionId(sessionId);
+        const userIds = Array.from(new Set((regs || []).map(r => r.user_id).filter(Boolean)));
+        const formationTitle = session?.formation_title || 'la formation';
+
+        if (userIds.length > 0) {
+          await notificationService.notifySessionCancelled({
+            userIds,
+            formationTitle,
+            sessionName: session?.session_name,
+          });
+        }
+      } catch (err) {
+        console.error('❌ Erreur notifications suppression session :', err);
+      }
+    })();
+  }
+
+  return deleted;
 };

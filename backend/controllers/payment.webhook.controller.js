@@ -2,6 +2,8 @@ const stripe = require('../config/stripe');
 
 const registrationModel = require('../models/registration.model');
 const paymentModel = require('../models/payment.model');
+const notificationService = require('../services/notification.service');
+const userModel = require('../models/user.model');
 
 
 /*
@@ -200,30 +202,32 @@ exports.handleStripeWebhook = async (req, res) => {
         );
 
 
-        await paymentModel.createPayment(
-          paymentData
-        );
 
+        await paymentModel.createPayment(paymentData);
 
-        /*
-        -----------------------------------------------
-        Confirmation inscription
-        -----------------------------------------------
-        */
+        /* Confirmation inscription */
+        await registrationModel.updateStatus(registrationId, 'Confirmée');
 
-        await registrationModel.updateStatus(
-          registrationId,
-          'Confirmée'
-        );
+        console.log(`✅ Paiement enregistré pour l'inscription ${registrationId}.`);
+        console.log(`✅ Inscription ${registrationId} confirmée.`);
 
+        /* Notifications: apprenant + admins (non bloquantes) */
+        (async () => {
+          try {
+            const learnerId = registration.user_id;
+            const learnerName = `${registration.first_name || ''} ${registration.last_name || ''}`.trim() || 'Apprenant';
+            const formationTitle = registration.formation_title || 'la formation';
 
-        console.log(
-          `✅ Paiement enregistré pour l'inscription ${registrationId}.`
-        );
-
-        console.log(
-          `✅ Inscription ${registrationId} confirmée.`
-        );
+            await notificationService.notifyPaymentSucceeded({
+              userId: Number(learnerId),
+              learnerName,
+              amount,
+              formationTitle,
+            });
+          } catch (err) {
+            console.error('❌ Erreur notifications paiement Stripe :', err);
+          }
+        })();
 
         break;
       }

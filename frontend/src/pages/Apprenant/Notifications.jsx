@@ -19,7 +19,7 @@ export default function NotificationsApprenant() {
     setLoading(true)
     setError('')
     try {
-      const data = await notificationService.getNotifications()
+      const data = await notificationService.getMyNotifications()
       setNotifications(Array.isArray(data) ? data : [])
     } catch (err) {
       setError(err?.response?.data?.message || err?.message || 'Impossible de charger les notifications.')
