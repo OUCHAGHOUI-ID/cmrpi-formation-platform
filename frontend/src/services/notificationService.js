@@ -10,18 +10,43 @@ export const normalizeNotification = (item = {}) => ({
   raw: item,
 });
 
-export async function getNotifications() {
+export async function getMyNotifications() {
   const res = await api.get('/notifications');
   const data = res.data?.data || res.data || [];
   return Array.isArray(data) ? data.map(normalizeNotification) : [];
 }
 
+export async function getNotifications() {
+  return getMyNotifications();
+}
+
+export async function getAdminNotifications() {
+  const res = await api.get('/notifications/admin');
+  const data = res.data?.data || res.data || [];
+  return Array.isArray(data) ? data.map(normalizeNotification) : [];
+}
+
+export async function getNotification(id) {
+  return getNotificationById(id);
+}
+
+export async function getNotificationById(id) {
+  const res = await api.get(`/notifications/${id}`);
+  const data = res.data?.data || res.data || null;
+  return data ? normalizeNotification(data) : null;
+}
+
 export async function markAsRead(id) {
-  const res = await api.put(`/notifications/${id}`, { is_read: true });
-  return res.data;
+  const res = await api.patch(`/notifications/${id}/read`);
+  const data = res.data?.data || res.data || null;
+  return data ? normalizeNotification(data) : null;
 }
 
 export default {
+  getMyNotifications,
   getNotifications,
+  getAdminNotifications,
+  getNotification,
+  getNotificationById,
   markAsRead,
 };

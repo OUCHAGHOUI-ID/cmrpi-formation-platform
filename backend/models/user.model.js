@@ -185,6 +185,23 @@ const deleteUser = async (userId) => {
   return result.rows[0] || null;
 };
 
+const getUsersByRoleName = async (roleName) => {
+  const query = `
+    SELECT
+      u.user_id,
+      u.first_name,
+      u.last_name,
+      u.email
+    FROM users u
+    INNER JOIN roles r ON u.role_id = r.role_id
+    WHERE r.role_name = $1
+      AND u.is_active = true
+  `;
+
+  const result = await pool.query(query, [roleName]);
+  return result.rows || [];
+};
+
 module.exports = {
   findByEmail,
   findById,
@@ -196,4 +213,5 @@ module.exports = {
   getUserById,
   updateUser,
   deleteUser,
+  getUsersByRoleName,
 };

@@ -62,3 +62,27 @@ exports.deleteNotification = async (req, res) => {
     res.status(error.statusCode || 500).json({ message: error.message });
   }
 };
+
+exports.markAsRead = async (req, res) => {
+  try {
+    const notificationItem = await notificationService.getNotificationById(req.params.id);
+    if (!notificationItem) {
+      return res.status(404).json({ message: 'Notification introuvable.' });
+    }
+
+    // Vérifier que l'utilisateur est propriétaire ou admin
+    if (req.user.role_name !== 'Administrateur' && notificationItem.user?.user_id !== req.user.user_id) {
+      return res.status(403).json({ message: 'Action non autorisée.' });
+    }
+
+    const updatedNotification = await notificationService.updateNotification(req.params.id, { is_read: true });
+
+    if (!updatedNotification) {
+      return res.status(404).json({ message: 'Notification introuvable.' });
+    }
+
+    res.status(200).json({ data: updatedNotification, message: 'Notification marquée comme lue.' });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ message: error.message });
+  }
+};

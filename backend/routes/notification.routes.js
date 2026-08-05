@@ -8,6 +8,7 @@ const { isAdmin } = require('../middlewares/admin.middleware');
 
 router.get('/', verifyToken, notificationController.getMyNotifications);
 router.get('/admin', verifyToken, isAdmin, notificationController.getAllNotifications);
+router.patch('/:id/read', verifyToken, notificationController.markAsRead);
 router.get('/:id', verifyToken, notificationController.getNotificationById);
 router.post('/', verifyToken, isAdmin, notificationValidator.validateNotification, notificationController.createNotification);
 router.put('/:id', verifyToken, isAdmin, notificationValidator.validateNotificationUpdate, notificationController.updateNotification);

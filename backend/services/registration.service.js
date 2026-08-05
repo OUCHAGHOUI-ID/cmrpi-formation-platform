@@ -1,5 +1,7 @@
 const registrationModel = require('../models/registration.model');
 const sessionModel = require('../models/session.model');
+const userModel = require('../models/user.model');
+const notificationService = require('./notification.service');
 
 const isSessionOpen = (status) => {
   const normalized = (status || '').toString().toLowerCase();
@@ -54,6 +56,26 @@ exports.createRegistration = async (data, userId) => {
   });
 
   await sessionModel.decrementAvailablePlaces(data.session_id);
+
+  /* Notifications: apprenant + admins */
+  (async () => {
+    try {
+      const regDetails = await registrationModel.getByIdWithDetails(
+        registration.registration_id
+      );
+
+      const learnerName = `${regDetails?.first_name || ''} ${regDetails?.last_name || ''}`.trim() || 'Apprenant';
+      const formationTitle = regDetails?.formation_title || 'la formation';
+
+      await notificationService.notifyRegistrationCreated({
+        userId: Number(registration.user_id),
+        learnerName,
+        formationTitle,
+      });
+    } catch (err) {
+      console.error('❌ Erreur notifications inscription :', err);
+    }
+  })();
 
   return registration;
 };

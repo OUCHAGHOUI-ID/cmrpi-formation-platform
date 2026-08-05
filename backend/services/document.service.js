@@ -2,6 +2,7 @@
 const documentModel = require('../models/document.model');
 const formationModel = require('../models/formation.model');
 const registrationModel = require('../models/registration.model');
+const notificationService = require('./notification.service');
 
 const buildFileUrl = (file) => {
   if (!file) {
@@ -131,13 +132,43 @@ const createDocument = async (data) => {
     documentType = ext || 'FILE';
   }
 
-  return await documentModel.createDocument({
+  const created = await documentModel.createDocument({
     registration_id: numericRegistrationId,
     formation_id: Number(formationId),
     title: data.title || data.document_name || '',
     file_url: fileUrl,
     document_type: documentType,
   });
+
+  (async () => {
+    try {
+      const title = created?.title || 'Nouveau document';
+      const formationTitle = formation.title || 'la formation';
+
+      if (numericRegistrationId) {
+        const reg = await registrationModel.getByIdWithDetails(numericRegistrationId);
+        if (reg && reg.user_id) {
+          await notificationService.notifyDocumentCreated({
+            userId: Number(reg.user_id),
+            formationTitle,
+          });
+        }
+      } else {
+        const regs = await registrationModel.getRegistrationsByFormationId(Number(formationId));
+        const userIds = Array.from(new Set((regs || []).map(r => r.user_id).filter(Boolean)));
+        if (userIds.length > 0) {
+          await notificationService.notifyDocumentCreated({
+            userIds,
+            formationTitle,
+          });
+        }
+      }
+    } catch (err) {
+      console.error('❌ Erreur notifications création document :', err);
+    }
+  })();
+
+  return created;
 };
 
 const updateDocument = async (documentId, data) => {
@@ -145,7 +176,39 @@ const updateDocument = async (documentId, data) => {
     data.file_url = buildFileUrl(data.file);
   }
 
-  return await documentModel.updateDocument(documentId, data);
+  const updated = await documentModel.updateDocument(documentId, data);
+
+  (async () => {
+    try {
+      const doc = await documentModel.getDocumentById(documentId);
+      const title = doc?.title || data.title || 'document';
+
+      if (doc?.registration_id) {
+        const reg = await registrationModel.getByIdWithDetails(doc.registration_id);
+        if (reg && reg.user_id) {
+          await notificationService.notifyUser(
+            Number(reg.user_id),
+            'Document mis à jour',
+            `Le document ${title} de votre formation a été mis à jour.`
+          );
+        }
+      } else if (doc?.formation_id) {
+        const regs = await registrationModel.getRegistrationsByFormationId(doc.formation_id);
+        const userIds = Array.from(new Set((regs || []).map(r => r.user_id).filter(Boolean)));
+        if (userIds.length > 0) {
+          await notificationService.notifyUsers(
+            userIds,
+            'Document mis à jour',
+            `Un document de votre formation (${title}) a été mis à jour.`
+          );
+        }
+      }
+    } catch (err) {
+      console.error('❌ Erreur notifications mise à jour document :', err);
+    }
+  })();
+
+  return updated;
 };
 
 const deleteDocument = async (documentId) => {

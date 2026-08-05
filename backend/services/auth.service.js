@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const userModel = require('../models/user.model');
 const roleModel = require('../models/role.model');
+const notificationService = require('./notification.service');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'change_me_for_production';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '2h';
@@ -47,6 +48,17 @@ exports.registerUser = async (userData) => {
     role_id: user.role_id,
     role_name: role.role_name,
   });
+
+  (async () => {
+    try {
+      await notificationService.notifyUserCreated({
+        userId: Number(user.user_id),
+        userName: `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Apprenant',
+      });
+    } catch (err) {
+      console.error('❌ Erreur notification nouvel utilisateur :', err);
+    }
+  })();
 
   return {
     user: {

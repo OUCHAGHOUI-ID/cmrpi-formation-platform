@@ -78,22 +78,35 @@ const createNotification = async (data) => {
 };
 
 const updateNotification = async (notificationId, data) => {
+  const fields = [];
+  const values = [];
+
+  if (data.title !== undefined) {
+    values.push(data.title);
+    fields.push(`title = $${values.length}`);
+  }
+  if (data.message !== undefined) {
+    values.push(data.message);
+    fields.push(`message = $${values.length}`);
+  }
+  if (data.is_read !== undefined) {
+    values.push(data.is_read);
+    fields.push(`is_read = $${values.length}`);
+  }
+
+  if (fields.length === 0) {
+    return await getNotificationById(notificationId);
+  }
+
+  values.push(notificationId);
   const query = `
     UPDATE notifications
     SET
-      title = $1,
-      message = $2,
-      is_read = $3,
+      ${fields.join(', ')},
       updated_at = CURRENT_TIMESTAMP
-    WHERE notification_id = $4
+    WHERE notification_id = $${values.length}
     RETURNING *
   `;
-  const values = [
-    data.title,
-    data.message,
-    data.is_read ?? false,
-    notificationId,
-  ];
 
   const result = await pool.query(query, values);
   return result.rows[0] || null;

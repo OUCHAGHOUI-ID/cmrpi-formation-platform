@@ -131,4 +131,29 @@ module.exports = {
   createRegistration,
   deleteRegistration,
   updateStatus,
+  getRegistrationsByFormationId,
+  getRegistrationsBySessionId,
 };
+
+async function getRegistrationsByFormationId(formationId) {
+  const query = `
+    SELECT r.registration_id, r.user_id
+    FROM registrations r
+    JOIN sessions s ON r.session_id = s.session_id
+    WHERE s.formation_id = $1
+  `;
+
+  const result = await pool.query(query, [formationId]);
+  return result.rows || [];
+}
+
+async function getRegistrationsBySessionId(sessionId) {
+  const query = `
+    SELECT registration_id, user_id
+    FROM registrations
+    WHERE session_id = $1
+  `;
+
+  const result = await pool.query(query, [sessionId]);
+  return result.rows || [];
+}
