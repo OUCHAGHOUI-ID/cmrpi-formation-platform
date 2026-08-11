@@ -8,7 +8,7 @@ const { isAdmin } = require('../middlewares/admin.middleware');
 
 router.get('/', verifyToken, certificateController.getAllCertificates);
 router.get('/:id', verifyToken, certificateController.getCertificateById);
-router.post('/', verifyToken, certificateValidator.validateCertificate, certificateController.createCertificate);
+router.post('/', verifyToken, isAdmin, certificateValidator.validateCertificate, certificateController.createCertificate);
 router.put('/:id', verifyToken, isAdmin, certificateValidator.validateCertificate, certificateController.updateCertificate);
 router.delete('/:id', verifyToken, isAdmin, certificateController.deleteCertificate);
 

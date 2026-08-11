@@ -61,6 +61,10 @@ const getByIdWithDetails = async (registrationId) => {
   const query = `
     SELECT
       r.*, 
+      u.user_id AS user_id,
+      u.first_name,
+      u.last_name,
+      u.email,
       s.session_name,
       s.start_date,
       s.end_date,
@@ -68,6 +72,7 @@ const getByIdWithDetails = async (registrationId) => {
       f.title AS formation_title,
       f.price AS formation_price
     FROM registrations r
+    INNER JOIN users u ON r.user_id = u.user_id
     INNER JOIN sessions s ON r.session_id = s.session_id
     INNER JOIN formations f ON s.formation_id = f.formation_id
     WHERE r.registration_id = $1

@@ -13,6 +13,7 @@ exports.validateCertificate = [
     .isInt({ min: 1 })
     .withMessage('Inscription invalide.'),
   body('certificate_number')
+    .if((value, { req }) => req.method === 'PUT' || value !== undefined)
     .trim()
     .notEmpty()
     .withMessage('Numéro de certificat requis.')

@@ -10,10 +10,10 @@ import registrationService from '../../services/registration.service';
 import formationService from '../../services/formation.service';
 import paymentService from '../../services/payment.service';
 import sessionService from '../../services/session.service';
+import { getCertificatePdfUrl } from '../../services/certificate.service';
 
 const createSchema = z.object({
-  learner: z.string().min(1, 'Veuillez sélectionner un apprenant.'),
-  registration_id: z.string().min(1, 'Veuillez sélectionner une formation.'),
+  registration_id: z.string().min(1, 'Veuillez sélectionner une inscription éligible.'),
   issue_date: z.string().min(1, 'Veuillez sélectionner une date d’émission.'),
 });
 
@@ -34,7 +34,36 @@ function formatDate(value) {
   });
 }
 
+function isPaymentValid(payment) {
+  const normalized = String(payment?.status || '')
+    .trim()
+    .toLowerCase();
 
+  return ['payé', 'paye', 'paid', 'validé', 'valide'].includes(normalized);
+}
+
+function isSessionFinished(registration) {
+  const sessionEnd =
+    registration?.end_date ||
+    registration?.session_end_date ||
+    registration?.session?.end_date ||
+    null;
+
+  if (!sessionEnd) {
+    return false;
+  }
+
+  const endDate = new Date(sessionEnd);
+  if (Number.isNaN(endDate.getTime())) {
+    return false;
+  }
+
+  const today = new Date();
+  endDate.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+
+  return endDate < today;
+}
 
 function getLearnerKey(registration) {
   const user = registration?.user || registration?.learner || registration?.apprenant || {};
@@ -152,45 +181,29 @@ function EditCertificateModal({ isOpen, certificate, onClose, onSubmit, isSaving
 
 function CreateCertificateModal({ isOpen, onClose, onSubmit, isSaving, options, isFormationsLoading }) {
   const today = new Date().toISOString().slice(0, 10);
-  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({
     resolver: zodResolver(createSchema),
     defaultValues: {
-      learner: '',
       registration_id: '',
       issue_date: today,
     },
   });
 
-  const selectedLearner = watch('learner');
-
-  const learnerOptions = useMemo(() => {
+  const registrationOptions = useMemo(() => {
     return (options || []).map((option) => ({
       value: option.value,
       label: option.label,
     }));
   }, [options]);
 
-  const formationOptions = useMemo(() => {
-    return (options || []).map((option) => ({
-      value: option.registrationId,
-      label: option.formationLabel,
-    }));
-  }, [options]);
-
   useEffect(() => {
     if (!isOpen) {
-      reset({ learner: '', registration_id: '', issue_date: today });
+      reset({ registration_id: '', issue_date: today });
       return;
     }
 
-    reset({ learner: '', registration_id: '', issue_date: today });
+    reset({ registration_id: '', issue_date: today });
   }, [isOpen, reset, today]);
-
-  useEffect(() => {
-    if (!selectedLearner) {
-      setValue('registration_id', '');
-    }
-  }, [selectedLearner, setValue]);
 
   if (!isOpen) return null;
 
@@ -209,21 +222,10 @@ function CreateCertificateModal({ isOpen, onClose, onSubmit, isSaving, options, 
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-5">
           <div>
-            <label htmlFor="learner" className="mb-2 block text-sm font-semibold text-slate-700">Apprenant *</label>
-            <select id="learner" {...register('learner')} className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
-              <option value="">Sélectionner un apprenant</option>
-              {learnerOptions.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </select>
-            {errors.learner ? <p className="mt-2 text-sm text-rose-600">{errors.learner.message}</p> : null}
-          </div>
-
-          <div>
-            <label htmlFor="registration_id" className="mb-2 block text-sm font-semibold text-slate-700">Formation *</label>
+            <label htmlFor="registration_id" className="mb-2 block text-sm font-semibold text-slate-700">Inscription éligible *</label>
             <select id="registration_id" {...register('registration_id')} className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
-              <option value="">{isFormationsLoading ? 'Chargement des formations...' : 'Sélectionner une formation'}</option>
-              {formationOptions.map((option) => (
+              <option value="">{isFormationsLoading ? 'Chargement des inscriptions...' : 'Sélectionner une inscription éligible'}</option>
+              {registrationOptions.map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
             </select>
@@ -298,13 +300,16 @@ export default function CertificatesPage() {
         ]);
 
         const validatedPayments = Array.isArray(paymentsData)
-          ? paymentsData.filter((payment) => String(payment?.status || '').trim().toLowerCase() === 'validé')
+          ? paymentsData.filter((payment) => isPaymentValid(payment))
           : [];
 
         const registrations = Array.isArray(registrationsData) ? registrationsData : [];
         const sessions = Array.isArray(sessionsData) ? sessionsData : [];
         const formations = Array.isArray(formationsData) ? formationsData : [];
         const options = [];
+        const existingRegistrationIds = new Set(
+          certificates.map((certificate) => String(certificate.registrationId || certificate.raw?.registration_id || certificate.raw?.registration?.registration_id || certificate.raw?.registration?.id || ''))
+        );
 
         setRegistrationData(registrations);
         setSessionData(sessions);
@@ -312,22 +317,20 @@ export default function CertificatesPage() {
         setFormationData(formations);
 
         validatedPayments.forEach((payment) => {
-          const registration = registrations.find((item) => getRegistrationIdentity(item) === (payment.registration_id || payment.registration?.registration_id || payment.registration_id));
+          const registration = registrations.find((item) => String(getRegistrationIdentity(item)) === String(payment.registration_id || payment.registration?.registration_id || payment.registration_id));
           if (!registration) return;
+          if (!isSessionFinished(registration)) return;
+          const registrationId = String(getRegistrationIdentity(registration));
+          if (existingRegistrationIds.has(registrationId)) return;
 
           const learnerName = [registration?.user?.first_name || registration?.first_name || '', registration?.user?.last_name || registration?.last_name || ''].filter(Boolean).join(' ').trim();
           const matchingSession = sessions.find((session) => String(session?.session_id || session?.id || session?._id) === String(registration?.session_id || registration?.session?.session_id || registration?.session?.id || ''));
           const formationTitle = matchingSession?.formation?.title || matchingSession?.formation_title || matchingSession?.formation?.name || formations.find((formation) => String(formation?.formation_id || formation?.id || formation?._id) === String(matchingSession?.formation_id || matchingSession?.formation?.formation_id || matchingSession?.formation?.id || ''))?.title || registration?.session?.formation?.title || registration?.formation?.title || registration?.formation_name || registration?.formation_title || '-';
           const sessionName = matchingSession?.session_name || registration?.session?.session_name || registration?.session_name || registration?.session?.name || registration?.session?.title || '-';
-          const learnerKey = getLearnerKey(registration);
-
-          if (!learnerKey) return;
 
           options.push({
-            value: learnerKey,
-            label: `${learnerName || registration?.user?.email || 'Apprenant'}` + ` — ${formationTitle}` + ` — ${sessionName}`,
-            registrationId: getRegistrationIdentity(registration),
-            formationLabel: `${formationTitle} — ${sessionName}`,
+            value: getRegistrationIdentity(registration),
+            label: `${learnerName || registration?.user?.email || 'Apprenant'} — ${formationTitle} — ${sessionName}`,
           });
         });
 
@@ -341,7 +344,7 @@ export default function CertificatesPage() {
     };
 
     fetchEligibleOptions();
-  }, []);
+  }, [certificates]);
 
   const openCreate = () => setIsCreateOpen(true);
   const closeCreate = () => setIsCreateOpen(false);
@@ -353,6 +356,7 @@ export default function CertificatesPage() {
     setIsViewOpen(false);
     setSelectedCertificate(null);
   };
+
   const openEdit = (certificate) => {
     setSelectedCertificate(certificate);
     setIsEditOpen(true);
@@ -373,33 +377,14 @@ export default function CertificatesPage() {
   const handleCreateSubmit = async (values) => {
     setIsSubmitting(true);
     try {
-      const selectedUser = registrationData.find((registration) => getLearnerKey(registration) === values.learner);
-      const selectedFormation = formationData.find((formation) => String(formation?.formation_id || formation?.id || formation?._id) === String(values.registration_id));
-
-      console.log('selectedUser', selectedUser);
-      console.log('selectedFormation', selectedFormation);
-      console.log('registrations', registrationData);
-      console.log('sessions', sessionData);
-      console.log('payments', paymentData);
-
-      const matchingRegistration = registrationData.find((registration) => {
-        const registrationUserId = registration?.user_id || registration?.user?.user_id || registration?.user?.id || null;
-        const registrationSessionId = registration?.session_id || registration?.session?.session_id || registration?.session?.id || null;
-        const registrationFormationId = sessionData.find((session) => String(session?.session_id || session?.id || session?._id) === String(registrationSessionId))?.formation_id || sessionData.find((session) => String(session?.session_id || session?.id || session?._id) === String(registrationSessionId))?.formation?.formation_id || null;
-        const validPayment = paymentData.some((payment) => String(payment?.registration_id || payment?.registration?.registration_id) === String(getRegistrationIdentity(registration)) && String(payment?.status || '').trim().toLowerCase() === 'validé');
-
-        return String(registrationUserId) === String(selectedUser?.user_id || selectedUser?.user?.user_id || selectedUser?.user?.id || '') && String(registrationFormationId) === String(selectedFormation?.formation_id || selectedFormation?.id || selectedFormation?._id || '') && validPayment;
-      });
-
-      console.log('registration trouvée', matchingRegistration);
-
+      const matchingRegistration = registrationData.find((registration) => String(getRegistrationIdentity(registration)) === String(values.registration_id));
       if (!matchingRegistration) {
-        toast.error("Cet apprenant n'est pas inscrit à cette formation ou son paiement n'est pas validé.");
+        toast.error("Inscription éligible introuvable. Veuillez sélectionner une inscription valide.");
         return;
       }
 
       await createCertificate({
-        registration_id: matchingRegistration.registration_id || matchingRegistration.id || matchingRegistration._id,
+        registration_id: getRegistrationIdentity(matchingRegistration),
         issue_date: values.issue_date,
       });
       toast.success('Certificat créé avec succès.');
@@ -452,8 +437,9 @@ export default function CertificatesPage() {
   };
 
   const handleDownload = (certificate) => {
-    if (certificate.pdfUrl) {
-      window.open(certificate.pdfUrl, '_blank', 'noopener,noreferrer');
+    const url = getCertificatePdfUrl(certificate.pdfUrl || certificate.raw?.pdf_url || certificate.raw?.pdfUrl);
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
       return;
     }
     toast.error('PDF indisponible');

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { getCertificates, createCertificate, updateCertificate, deleteCertificate } from '../services/certificate.service';
+import { getCertificatePdfUrl, getCertificates, createCertificate, updateCertificate, deleteCertificate } from '../services/certificate.service';
 
 function getFullName(candidate) {
   const firstName = candidate?.first_name || candidate?.prenom || candidate?.user?.first_name || '';
@@ -59,7 +59,7 @@ export default function useCertificates() {
     setError('');
     try {
       const data = await getCertificates();
-      const normalized = Array.isArray(data) ? data.map(normalizeCertificate) : [];
+      const normalized = Array.isArray(data) ? data.map((item) => ({ ...normalizeCertificate(item), pdfUrl: getCertificatePdfUrl(item?.pdf_url || item?.pdfUrl || '') })) : [];
       setCertificates(normalized);
     } catch (err) {
       const message = err?.response?.data?.message || err?.message || 'Impossible de charger les certificats.';

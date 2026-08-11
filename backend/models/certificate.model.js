@@ -9,9 +9,20 @@ const getAllCertificates = async () => {
       c.issue_date,
       c.pdf_url,
       CONCAT(u.first_name, ' ', u.last_name) AS learner_name,
+      u.user_id,
       u.email,
       f.title AS formation_title,
-      s.session_name
+      s.session_name,
+      s.start_date AS session_start_date,
+      s.end_date AS session_end_date,
+      r.status AS registration_status,
+      (
+        SELECT p.status
+        FROM payments p
+        WHERE p.registration_id = r.registration_id
+        ORDER BY p.payment_date DESC, p.payment_id DESC
+        LIMIT 1
+      ) AS payment_status
     FROM certificates c
     LEFT JOIN registrations r ON c.registration_id = r.registration_id
     LEFT JOIN users u ON r.user_id = u.user_id
@@ -35,7 +46,17 @@ const getCertificateById = async (certificateId) => {
       u.user_id,
       u.email,
       f.title AS formation_title,
-      s.session_name
+      s.session_name,
+      s.start_date AS session_start_date,
+      s.end_date AS session_end_date,
+      r.status AS registration_status,
+      (
+        SELECT p.status
+        FROM payments p
+        WHERE p.registration_id = r.registration_id
+        ORDER BY p.payment_date DESC, p.payment_id DESC
+        LIMIT 1
+      ) AS payment_status
     FROM certificates c
     LEFT JOIN registrations r ON c.registration_id = r.registration_id
     LEFT JOIN users u ON r.user_id = u.user_id
@@ -60,7 +81,17 @@ const getCertificatesByUser = async (userId) => {
       u.user_id,
       u.email,
       f.title AS formation_title,
-      s.session_name
+      s.session_name,
+      s.start_date AS session_start_date,
+      s.end_date AS session_end_date,
+      r.status AS registration_status,
+      (
+        SELECT p.status
+        FROM payments p
+        WHERE p.registration_id = r.registration_id
+        ORDER BY p.payment_date DESC, p.payment_id DESC
+        LIMIT 1
+      ) AS payment_status
     FROM certificates c
     LEFT JOIN registrations r ON c.registration_id = r.registration_id
     LEFT JOIN users u ON r.user_id = u.user_id

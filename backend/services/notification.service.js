@@ -337,7 +337,7 @@ exports.notifyCertificateCreated = async ({ userId, formationTitle }) => {
     const learnerNotification = await exports.notifyUser(
       userId,
       'Certificat disponible',
-      `Votre certificat pour la formation ${formationTitle} est maintenant disponible.`
+      `Votre certificat de participation à la formation ${formationTitle} est maintenant disponible.`
     );
 
     const adminNotifications = await exports.notifyAdmins(
