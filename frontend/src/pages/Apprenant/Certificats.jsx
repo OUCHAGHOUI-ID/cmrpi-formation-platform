@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Award, Eye, FileText, RefreshCcw } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { getCertificates } from '../../services/certificate.service';
+import { getCertificatePdfUrl, getCertificates } from '../../services/certificate.service';
 
 function formatDate(value) {
   if (!value) return '-';
@@ -41,8 +41,9 @@ export default function CertificatsApprenant() {
   };
 
   const handleView = (certificate) => {
-    if (certificate.pdf_url) {
-      window.open(certificate.pdf_url, '_blank', 'noopener,noreferrer');
+    const pdfUrl = getCertificatePdfUrl(certificate.pdf_url || certificate.pdfUrl);
+    if (pdfUrl) {
+      window.open(pdfUrl, '_blank', 'noopener,noreferrer');
       return;
     }
     toast('Aucun PDF disponible pour ce certificat.', { icon: 'ℹ️' });
@@ -128,8 +129,9 @@ export default function CertificatsApprenant() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (certificate.pdf_url) {
-                      window.open(certificate.pdf_url, '_blank', 'noopener,noreferrer');
+                    const pdfUrl = getCertificatePdfUrl(certificate.pdf_url || certificate.pdfUrl);
+                    if (pdfUrl) {
+                      window.open(pdfUrl, '_blank', 'noopener,noreferrer');
                       return;
                     }
                     toast.error('PDF indisponible');
