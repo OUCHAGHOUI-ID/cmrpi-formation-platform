@@ -13,6 +13,7 @@ import FormationRegistrationConfirmation from '../pages/FormationRegistrationCon
 import PaymentPage from '../pages/PaymentPage';
 import RegistrationConfirmation from '../pages/RegistrationConfirmation';
 import DashboardPage from '../pages/admin/dashboard';
+import About from '../pages/About';
 import SettingsPage from '../pages/admin/settings';
 import UsersPage from '../pages/admin/users';
 import CategoriesPage from '../pages/admin/categories';
@@ -90,6 +91,7 @@ export default function AppRoutes() {
       <Route path="/payment/:registrationId" element={<PaymentPage />} />
       <Route path="/inscription/confirmation/:registrationId" element={<RegistrationConfirmation />} />
       <Route path="/registration-confirmation/:registrationId" element={<RegistrationConfirmation />} />
+      <Route path="/about" element={<About />} />
       <Route path="/" element={<Home />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
