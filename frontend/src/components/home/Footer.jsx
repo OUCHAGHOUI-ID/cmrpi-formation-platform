@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Share2, Send, Heart } from 'lucide-react';
 import './Footer.css';
 
@@ -8,8 +9,8 @@ export default function Footer() {
       <div className="footer-content">
         <div className="footer-section">
           <h4>CMRPI</h4>
-          <p>Centre Marocain de Recherche Polydisciplinaire et d'Innovation</p>
-          <p>Transforming careers through excellence in education.</p>
+          <p>Centre Marocain de Recherche</p>
+          <p>Centre d'excellence dédié à la formation professionnelle, la recherche et l'innovation au Maroc.</p>
           <div className="social-links">
             <a href="#facebook" className="social-icon"><Share2 size={20} /></a>
             <a href="#linkedin" className="social-icon"><Send size={20} /></a>
@@ -20,10 +21,10 @@ export default function Footer() {
         <div className="footer-section">
           <h5>Navigation</h5>
           <ul>
-            <li><a href="#home">Accueil</a></li>
-            <li><a href="#about">À propos</a></li>
-            <li><a href="#formations">Formations</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><Link to="/">Accueil</Link></li>
+            <li><Link to="/about">À propos</Link></li>
+            <li><Link to="/formations">Nos formations</Link></li>
+            <li><Link to="/contact">Contact</Link></li>
           </ul>
         </div>
 
@@ -42,21 +43,21 @@ export default function Footer() {
           <h5>Contact</h5>
           <div className="contact-item">
             <MapPin size={18} />
-            <span>Casablanca, Maroc</span>
+            <span>123 Bd Mohammed V, Casablanca 20000, Maroc</span>
           </div>
           <div className="contact-item">
             <Phone size={18} />
-            <span>+212 (0) 5 24 48 65 65</span>
+            <span>+212 5 22 33 44 55</span>
           </div>
           <div className="contact-item">
             <Mail size={18} />
-            <span>info@cmrpi.ma</span>
+            <span>contact@cmrpi.ma</span>
           </div>
         </div>
       </div>
 
       <div className="footer-bottom">
-        <p>&copy; 2024 CMRPI. Tous les droits réservés.</p>
+        <p>&copy; 2025 CMRPI. Tous droits réservés.</p>
         <div className="footer-links">
           <a href="#privacy">Politique de confidentialité</a>
           <span className="separator">|</span>

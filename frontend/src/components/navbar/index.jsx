@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import '../home/Navbar.css';
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     const updateMenuState = () => setMobileMenuOpen(window.innerWidth > 800);
@@ -12,6 +13,11 @@ export default function Navbar() {
     window.addEventListener('resize', updateMenuState);
     return () => window.removeEventListener('resize', updateMenuState);
   }, []);
+
+  const isActive = (path) => {
+    if (path === '/') return location.pathname === '/';
+    return location.pathname === path || location.pathname.startsWith(path + '/');
+  };
 
   return (
     <nav className="navbar">
@@ -25,20 +31,23 @@ export default function Navbar() {
         </div>
 
         <ul className={`navbar-menu ${mobileMenuOpen ? 'active' : ''}`}>
-          <li><a className="active" href="#accueil">Accueil</a></li>
-          <li><a href="#about">À propos</a></li>
-          <li><a href="#formations">Formations</a></li>
-          <li><a href="#categories">Catégories</a></li>
-          <li><a href="#contact">Contact</a></li>
+          <li>
+            <Link to="/" className={isActive('/') ? 'active' : ''}>Accueil</Link>
+          </li>
+          <li>
+            <Link to="/about" className={isActive('/about') ? 'active' : ''}>À propos</Link>
+          </li>
+          <li>
+            <Link to="/formations" className={isActive('/formations') ? 'active' : ''}>Formations</Link>
+          </li>
+          <li>
+            <Link to="/categories" className={isActive('/categories') ? 'active' : ''}>Catégories</Link>
+          </li>
+          <li>
+            <Link to="/contact" className={isActive('/contact') ? 'active' : ''}>Contact</Link>
+          </li>
         </ul>
 
-        <button
-          className="mobile-menu-btn"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Basculer le menu"
-        >
-          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
 
         <div className="navbar-buttons">
           <Link to="/login" className="btn-login">Connexion</Link>

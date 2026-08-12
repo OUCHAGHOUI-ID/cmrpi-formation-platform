@@ -13,10 +13,13 @@ import FormationRegistrationConfirmation from '../pages/FormationRegistrationCon
 import PaymentPage from '../pages/PaymentPage';
 import RegistrationConfirmation from '../pages/RegistrationConfirmation';
 import DashboardPage from '../pages/admin/dashboard';
+import About from '../pages/About';
 import SettingsPage from '../pages/admin/settings';
 import UsersPage from '../pages/admin/users';
-import CategoriesPage from '../pages/admin/categories';
-import FormationsPage from '../pages/admin/formations';
+import AdminCategoriesPage from '../pages/admin/categories';
+import CategoriesPage from '../pages/Categories';
+import AdminFormationsPage from '../pages/admin/formations';
+import PublicFormationsPage from '../pages/Formations';
 import SessionsPage from '../pages/admin/sessions';
 import RegistrationsPage from '../pages/admin/registrations';
 import PaymentsPage from '../pages/admin/payments';
@@ -54,8 +57,8 @@ export default function AppRoutes() {
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="users" element={<UsersPage />} />
-          <Route path="categories" element={<CategoriesPage />} />
-          <Route path="formations" element={<FormationsPage />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
+          <Route path="formations" element={<AdminFormationsPage />} />
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="registrations" element={<RegistrationsPage />} />
           <Route path="payments" element={<PaymentsPage />} />
@@ -84,12 +87,15 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
+      <Route path="/categories" element={<CategoriesPage />} />
+      <Route path="/formations" element={<PublicFormationsPage />} />
       <Route path="/formations/:id" element={<FormationDetails />} />
       <Route path="/formations/:id/inscription" element={<FormationRegistrationStep />} />
       <Route path="/formations/:id/inscription/confirmation" element={<FormationRegistrationConfirmation />} />
       <Route path="/payment/:registrationId" element={<PaymentPage />} />
       <Route path="/inscription/confirmation/:registrationId" element={<RegistrationConfirmation />} />
       <Route path="/registration-confirmation/:registrationId" element={<RegistrationConfirmation />} />
+      <Route path="/about" element={<About />} />
       <Route path="/" element={<Home />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
