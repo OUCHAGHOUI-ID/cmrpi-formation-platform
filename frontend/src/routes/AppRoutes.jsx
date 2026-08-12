@@ -16,7 +16,8 @@ import DashboardPage from '../pages/admin/dashboard';
 import About from '../pages/About';
 import SettingsPage from '../pages/admin/settings';
 import UsersPage from '../pages/admin/users';
-import CategoriesPage from '../pages/admin/categories';
+import AdminCategoriesPage from '../pages/admin/categories';
+import CategoriesPage from '../pages/Categories';
 import AdminFormationsPage from '../pages/admin/formations';
 import PublicFormationsPage from '../pages/Formations';
 import SessionsPage from '../pages/admin/sessions';
@@ -56,7 +57,7 @@ export default function AppRoutes() {
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="users" element={<UsersPage />} />
-          <Route path="categories" element={<CategoriesPage />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="formations" element={<AdminFormationsPage />} />
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="registrations" element={<RegistrationsPage />} />
@@ -86,6 +87,7 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
+      <Route path="/categories" element={<CategoriesPage />} />
       <Route path="/formations" element={<PublicFormationsPage />} />
       <Route path="/formations/:id" element={<FormationDetails />} />
       <Route path="/formations/:id/inscription" element={<FormationRegistrationStep />} />
