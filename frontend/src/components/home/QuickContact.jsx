@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import './HomeExtras.css';
 
@@ -15,7 +16,7 @@ export default function QuickContact() {
         <div><Mail size={19} /><span>contact@cmrpi.ma</span></div>
         <div><MapPin size={19} /><span>Casablanca, Maroc</span></div>
       </div>
-      <a href="mailto:contact@cmrpi.ma" className="quick-contact-button">Nous contacter <ArrowRight size={18} /></a>
+      <Link to="/contact" className="quick-contact-button">Nous contacter <ArrowRight size={18} /></Link>
     </section>
   );
 }
