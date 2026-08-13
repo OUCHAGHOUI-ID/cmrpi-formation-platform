@@ -16,6 +16,7 @@ const { pool } = require('./config/db');
 
 const authRoutes = require('./routes/auth.routes');
 const categoryRoutes = require('./routes/category.routes');
+const actualiteRoutes = require('./routes/actualite.routes');
 const formationRoutes = require('./routes/formation.routes');
 const sessionRoutes = require('./routes/session.routes');
 const registrationRoutes = require('./routes/registration.routes');
@@ -143,7 +144,14 @@ app.use(
   '/api/categories',
   categoryRoutes
 );
+// =====================================================
+// actualites
+// =====================================================
 
+app.use(
+  '/api/actualites',
+  actualiteRoutes
+);
 
 // =====================================================
 // FORMATIONS
