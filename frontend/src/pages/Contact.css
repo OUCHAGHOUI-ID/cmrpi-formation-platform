@@ -1,0 +1,125 @@
+:root{
+  --primary-blue: #142A61;
+  --secondary-blue: #1F4380;
+  --light-blue: #EEF5FF;
+  --background: #F5F7FA;
+  --orange: #F5A000;
+  --text-dark: #142A61;
+  --text-gray: #60708A;
+  --white: #FFFFFF;
+}
+
+.contact-hero{
+  height: 320px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.contact-hero-inner{
+  text-align:center;
+  color:var(--white);
+}
+
+.contact-hero-inner h1{
+  font-size:52px;
+  font-weight:800;
+  margin:0 0 12px 0;
+}
+
+.contact-hero-inner p{
+  font-size:20px;
+  opacity:0.9;
+  margin:0;
+}
+
+.contact-main{
+  background: var(--background);
+  padding: 80px 24px;
+}
+
+.contact-container{
+  max-width:1200px;
+  margin:0 auto;
+}
+
+.contact-grid{
+  display:grid;
+  grid-template-columns: 45% 55%;
+  gap:60px;
+  align-items:start;
+}
+
+.contact-left h2{
+  color:var(--text-dark);
+  font-size:36px;
+  font-weight:800;
+  margin-bottom:24px;
+}
+
+.info-card{
+  display:flex;
+  gap:18px;
+  align-items:center;
+  background:#fff;
+  border-radius:18px;
+  padding:28px 36px;
+  border:1px solid #E2E8F0;
+  box-shadow: 0 5px 15px rgba(20,42,97,0.08);
+  margin-bottom:30px;
+}
+
+.info-card .icon{ color: var(--orange); }
+.info-label{ color: var(--orange); font-weight:700; margin-bottom:6px; }
+.info-text{ color: var(--text-dark); }
+
+.contact-right .form-card{
+  background:#fff;
+  border-radius:24px;
+  padding:45px;
+  box-shadow: 0 8px 25px rgba(20,42,97,0.10);
+  border:1px solid #E2E8F0;
+}
+
+.form-card h3{ color:var(--text-dark); font-size:32px; font-weight:800; margin-bottom:20px; }
+
+.input{
+  width:100%;
+  padding:16px 20px;
+  border:1px solid #CBD5E1;
+  border-radius:14px;
+  background:#FFFFFF;
+  font-size:16px;
+  color:var(--text-dark);
+}
+
+.input:focus{ outline:none; border-color:var(--text-dark); box-shadow:0 0 0 3px rgba(20,42,97,0.08); }
+
+.textarea-input{ min-height:150px; resize:vertical; }
+
+.btn-submit{
+  width:100%;
+  background:var(--text-dark);
+  color:#fff;
+  border-radius:14px;
+  padding:17px 25px;
+  font-size:18px;
+  font-weight:700;
+  border:none;
+  cursor:pointer;
+  transition: background .2s ease;
+}
+.btn-submit:hover{ background:var(--secondary-blue); }
+
+.error{ color:#DC2626; margin-top:6px; font-size:14px; }
+
+@media (max-width: 1024px){
+  .contact-grid{ grid-template-columns: 1fr; }
+  .contact-hero-inner h1{ font-size:40px; }
+  .contact-main{ padding:40px 16px; }
+}
+
+@media (max-width: 480px){
+  .contact-hero{ height:220px; }
+  .contact-hero-inner h1{ font-size:28px; }
+}
