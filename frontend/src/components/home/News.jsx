@@ -1,29 +1,51 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, CalendarDays } from 'lucide-react';
 import './HomeExtras.css';
+import { getActualites } from '../../services/actualite.service';
 
-const news = [
-  {
-    date: '12 juin 2026',
-    title: 'Le CMRPI ouvre une nouvelle session de formation digitale',
-    summary: 'Découvrez les nouveaux parcours conçus pour les métiers du numérique.',
-    image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    date: '28 mai 2026',
-    title: 'Innovation et compétences : les clés de la transformation',
-    summary: 'Un éclairage sur les compétences qui transforment déjà les organisations.',
-    image: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    date: '09 mai 2026',
-    title: 'Rencontre avec nos formateurs experts',
-    summary: 'Portraits et conseils de professionnels qui accompagnent nos apprenants.',
-    image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=600&q=80',
-  },
-];
+function formatDate(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+}
 
 export default function News() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const data = await getActualites();
+        if (!mounted) return;
+        // filter published, sort by published_at desc, take 3
+        const published = (data || []).filter((a) => a.status === 'Publié');
+        published.sort((a, b) => {
+          const da = a.published_at ? new Date(a.published_at).getTime() : 0;
+          const db = b.published_at ? new Date(b.published_at).getTime() : 0;
+          return db - da;
+        });
+        setItems(published.slice(0, 3));
+      } catch (err) {
+        if (!mounted) return;
+        setError('Impossible de charger les actualités.');
+        console.error('Error loading actualites', err);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    load();
+
+    return () => { mounted = false; };
+  }, []);
+
   return (
     <section className="home-news" aria-labelledby="news-title">
       <div className="home-section-heading news-heading">
@@ -31,20 +53,40 @@ export default function News() {
           <span className="home-kicker">Actualités</span>
           <h2 id="news-title">Les dernières nouvelles du CMRPI</h2>
         </div>
-        <a href="#actualites" className="home-text-link">Toutes les actualités <ArrowUpRight size={18} /></a>
+        <Link to="/actualites" className="home-text-link">Toutes les actualités <ArrowUpRight size={18} /></Link>
       </div>
+
+      {error ? <div className="mb-4 text-sm text-rose-600">{error}</div> : null}
+
       <div className="news-grid">
-        {news.map((article) => (
-          <article className="news-card" key={article.title}>
-            <img src={article.image} alt="" />
-            <div className="news-card-content">
-              <span className="news-date"><CalendarDays size={15} /> {article.date}</span>
-              <h3>{article.title}</h3>
-              <p>{article.summary}</p>
-              <a href="#lire-plus" className="home-text-link">Lire plus <ArrowUpRight size={17} /></a>
-            </div>
-          </article>
-        ))}
+        {loading ? (
+          // keep layout: render 3 placeholders
+          [0,1,2].map((i) => (
+            <article className="news-card" key={i}>
+              <div className="bg-slate-200 h-40 w-full" />
+              <div className="news-card-content">
+                <span className="news-date"><CalendarDays size={15} />&nbsp;—</span>
+                <h3 className="bg-slate-200 h-6 w-3/4 rounded-sm" />
+                <p className="bg-slate-200 h-4 w-full rounded-sm mt-2" />
+                <div className="mt-4"><span className="home-text-link">&nbsp;</span></div>
+              </div>
+            </article>
+          ))
+        ) : items.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-sm text-slate-600">Aucune actualité publiée pour le moment.</div>
+        ) : (
+          items.map((article) => (
+            <article className="news-card" key={article.actualite_id}>
+              <img src={article.image || ''} alt={article.title || ''} />
+              <div className="news-card-content">
+                <span className="news-date"><CalendarDays size={15} /> {formatDate(article.published_at)}</span>
+                <h3>{article.title}</h3>
+                <p>{article.description}</p>
+                <Link to={`/actualites/${article.actualite_id}`} className="home-text-link">Lire plus <ArrowUpRight size={17} /></Link>
+              </div>
+            </article>
+          ))
+        )}
       </div>
     </section>
   );

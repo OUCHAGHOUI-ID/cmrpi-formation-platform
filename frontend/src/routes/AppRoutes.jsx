@@ -27,6 +27,9 @@ import PaymentsPage from '../pages/admin/payments';
 import CertificatesPage from '../pages/admin/certificates';
 import DocumentsPage from '../pages/admin/documents';
 import NotificationsPage from '../pages/admin/notifications';
+import ActualitesPage from '../pages/admin/actualites';
+import ActualiteDetail from '../pages/ActualiteDetail';
+import Actualites from '../pages/Actualites';
 import Forbidden from '../pages/Forbidden';
 import DashboardApprenant from '../pages/apprenant/Dashboard';
 import ProfileApprenant from '../pages/apprenant/Profile';
@@ -66,6 +69,7 @@ export default function AppRoutes() {
           <Route path="certificates" element={<CertificatesPage />} />
           <Route path="documents" element={<DocumentsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="actualites" element={<ActualitesPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
@@ -98,6 +102,8 @@ export default function AppRoutes() {
       <Route path="/registration-confirmation/:registrationId" element={<RegistrationConfirmation />} />
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
+      <Route path="/actualites" element={<Actualites />} />
+      <Route path="/actualites/:id" element={<ActualiteDetail />} />
       <Route path="/" element={<Home />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

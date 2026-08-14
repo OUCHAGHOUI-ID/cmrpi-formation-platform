@@ -29,6 +29,7 @@ const menuItems = [
   { label: 'Certificats', to: '/admin/certificates', icon: Award },
   { label: 'Documents', to: '/admin/documents', icon: FileText },
   { label: 'Notifications', to: '/admin/notifications', icon: Bell },
+  { label: 'Actualités', to: '/admin/actualites', icon: FileText },
   { label: 'Paramètres', to: '/admin/settings', icon: Settings },
 ];
 
