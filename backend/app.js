@@ -28,6 +28,7 @@ const dashboardRoutes = require('./routes/dashboard.routes');
 const userRoutes = require('./routes/user.routes');
 const profileRoutes = require('./routes/profile.routes');
 const contactRoutes = require('./routes/contact.routes');
+const temoignageRoutes = require('./routes/temoignage.routes');
 
 
 const app = express();
@@ -257,6 +258,15 @@ app.use(
 app.use(
   '/api/contact',
   contactRoutes
+);
+
+// =====================================================
+// TÉMOIGNAGES
+// =====================================================
+
+app.use(
+  '/api/temoignages',
+  temoignageRoutes
 );
 
 // =====================================================
