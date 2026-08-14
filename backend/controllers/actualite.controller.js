@@ -68,10 +68,12 @@ exports.getActualiteById = async (req, res) => {
 
 exports.createActualite = async (req, res) => {
   try {
-    const actualite =
-      await actualiteService.createActualite(
-        req.body
-      );
+    const payload = { ...req.body };
+    if (req.file) {
+      payload.image = `/uploads/${req.file.filename}`;
+    }
+
+    const actualite = await actualiteService.createActualite(payload);
 
     return res.status(201).json({
       success: true,
@@ -102,11 +104,12 @@ exports.createActualite = async (req, res) => {
 
 exports.updateActualite = async (req, res) => {
   try {
-    const actualite =
-      await actualiteService.updateActualite(
-        req.actualiteId,
-        req.body
-      );
+    const payload = { ...req.body };
+    if (req.file) {
+      payload.image = `/uploads/${req.file.filename}`;
+    }
+
+    const actualite = await actualiteService.updateActualite(req.actualiteId, payload);
 
     return res.status(200).json({
       success: true,
