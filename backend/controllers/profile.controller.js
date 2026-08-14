@@ -14,6 +14,13 @@ exports.getProfile = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   try {
+    // If multer handled a file upload, set profile_image to the uploaded path (absolute URL)
+    if (req.file) {
+      const host = req.get('host');
+      const protocol = req.protocol;
+      req.body.profile_image = `${protocol}://${host}/uploads/${req.file.filename}`;
+    }
+
     const updatedProfile = await profileService.updateProfile(req.user.user_id, req.body);
     if (!updatedProfile) {
       return res.status(404).json({ message: 'Profil introuvable.' });

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { LoaderCircle, LockKeyhole, Save } from 'lucide-react';
 import { getProfile, updateProfile, changePassword } from '../services/profileService';
 
@@ -20,6 +20,10 @@ export default function ProfilePage() {
   const [pageLoading, setPageLoading] = useState(true);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
+  const fileInputRef = useRef(null);
+  const [profileFile, setProfileFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [photoUploading, setPhotoUploading] = useState(false);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -35,7 +39,8 @@ export default function ProfilePage() {
           role: data.role || data.role_name || '',
         });
       } catch (error) {
-        setMessage(error.message || 'Impossible de charger le profil.');
+        console.error('GET /api/profile error:', error.response?.data || error);
+        setMessage(error.response?.data?.message || error.message || 'Impossible de charger le profil.');
       } finally {
         setPageLoading(false);
       }
@@ -43,6 +48,12 @@ export default function ProfilePage() {
 
     fetchProfile();
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const validateProfile = () => {
     const nextErrors = {};
@@ -77,11 +88,13 @@ export default function ProfilePage() {
         address: profile.address,
         profile_image: profile.profile_image,
       });
+      console.log('Profile update response:', updated);
 
       setProfile((prev) => ({ ...prev, ...updated }));
       setMessage('Profil mis à jour avec succès.');
     } catch (error) {
-      setMessage(error.message || 'Échec de la mise à jour du profil.');
+      console.error('PUT /api/profile error:', error.response?.data || error);
+      setMessage(error.response?.data?.message || error.message || 'Échec de la mise à jour du profil.');
     } finally {
       setSubmitLoading(false);
     }
@@ -198,12 +211,101 @@ export default function ProfilePage() {
           </div>
 
           <div className="mt-4">
-            <label className="mb-2 block text-sm font-medium text-slate-700">Photo</label>
+            <label className="mb-2 block text-sm font-medium text-slate-700">Photo de profil</label>
             <input
-              value={profile.profile_image}
-              onChange={(e) => setProfile({ ...profile, profile_image: e.target.value })}
-              className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/jpg,image/png,image/webp"
+              onChange={(e) => {
+                const file = e.target.files?.[0] || null;
+                setProfileFile(file);
+                if (file) {
+                  const url = URL.createObjectURL(file);
+                  setPreviewUrl(url);
+                } else {
+                  setPreviewUrl('');
+                }
+              }}
+              className="hidden"
             />
+            <div className="flex items-start gap-4">
+              <div className="h-20 w-20 overflow-hidden rounded-full bg-slate-100">
+                {(previewUrl || profile.profile_image) ? (
+                  <img src={previewUrl || profile.profile_image} alt="Aperçu" className="h-20 w-20 object-cover" />
+                ) : (
+                  <div className="flex h-20 w-20 items-center justify-center text-sm font-semibold text-slate-600">
+                    {`${profile.first_name?.[0] || ''}${profile.last_name?.[0] || ''}`.toUpperCase()}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex-1">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-800 hover:bg-slate-50"
+                  >
+                    📁 Choisir une image
+                  </button>
+                  <span className="text-sm text-slate-500">{profileFile ? profileFile.name : 'Aucun fichier choisi'}</span>
+                </div>
+                <p className="mt-2 text-xs text-slate-500">Formats acceptés : JPG, JPEG, PNG, WebP. Taille max 5 MB.</p>
+                <div className="mt-2 flex items-center gap-3">
+                  {profileFile ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => { setProfileFile(null); setPreviewUrl(''); }}
+                        className="inline-block rounded-2xl border border-red-200 px-3 py-1 text-sm text-red-600"
+                      >
+                        Supprimer
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          // handlePhotoUpload
+                          setMessage('');
+                          if (!profileFile) {
+                            setMessage('Aucune image sélectionnée.');
+                            return;
+                          }
+                          if (!profileFile.type.startsWith('image/')) {
+                            setMessage("Le fichier sélectionné n'est pas une image.");
+                            return;
+                          }
+                          const maxSize = 5 * 1024 * 1024;
+                          if (profileFile.size > maxSize) {
+                            setMessage('Taille max autorisée : 5 MB.');
+                            return;
+                          }
+                          setPhotoUploading(true);
+                          try {
+                            const formData = new FormData();
+                            formData.append('photo', profileFile);
+                            const updated = await updateProfile(formData);
+                            console.log('Profile photo upload response:', updated);
+                            setProfile((prev) => ({ ...prev, ...updated }));
+                            setMessage('Photo mise à jour avec succès.');
+                            setProfileFile(null);
+                            setPreviewUrl('');
+                          } catch (error) {
+                              console.error('PUT /api/profile (photo) error:', error.response?.data || error);
+                              setMessage(error.response?.data?.message || error.message || "Échec de l'upload de la photo.");
+                          } finally {
+                            setPhotoUploading(false);
+                          }
+                        }}
+                        disabled={photoUploading}
+                        className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-3 py-1 text-sm font-medium text-white disabled:opacity-70"
+                      >
+                        {photoUploading ? 'Envoi...' : 'Enregistrer la photo'}
+                      </button>
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            </div>
           </div>
 
           {message ? (
