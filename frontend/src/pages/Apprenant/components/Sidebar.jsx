@@ -9,6 +9,7 @@ import {
   CreditCard,
   Award,
   FileText,
+  Quote,
   Bell,
   Settings,
   Globe,
@@ -24,6 +25,7 @@ const menuItems = [
   { label: 'Paiements', to: '/apprenant/paiements', icon: CreditCard },
   { label: 'Certificats', to: '/apprenant/certificats', icon: Award },
   { label: 'Documents', to: '/apprenant/documents', icon: FileText },
+  { label: 'Témoignages', to: '/temoignages', icon: Quote },
   { label: 'Notifications', to: '/apprenant/notifications', icon: Bell },
   { label: 'Paramètres', to: '/apprenant/parametres', icon: Settings },
 ];

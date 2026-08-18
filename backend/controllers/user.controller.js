@@ -34,7 +34,9 @@ exports.updateUser = async (req, res) => {
   try {
     const updateData = { ...req.body };
     if (req.file) {
-      updateData.profile_image = `/uploads/${req.file.filename}`;
+      const host = req.get('host');
+      const protocol = req.protocol;
+      updateData.profile_image = `${protocol}://${host}/uploads/${req.file.filename}`;
     }
     const user = await userService.updateUser(req.params.id, updateData);
     if (!user) {
