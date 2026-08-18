@@ -7,16 +7,24 @@ const { pool } = require('../config/db');
 exports.getAllTemoignages = async () => {
   const result = await pool.query(`
     SELECT
-      temoignage_id,
-      user_id,
-      message,
-      rating,
-      image,
-      status,
-      created_at,
-      updated_at
-    FROM temoignages
-    ORDER BY created_at DESC
+      t.temoignage_id,
+      t.user_id,
+      t.message,
+      t.rating,
+      t.image,
+      t.status,
+      t.created_at,
+      t.updated_at,
+      u.first_name,
+      u.last_name,
+      u.profile_image AS author_image,
+      COALESCE(
+        NULLIF(TRIM(CONCAT(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, ''))), ''),
+        'Apprenant'
+      ) AS author_name
+    FROM temoignages t
+    LEFT JOIN users u ON u.user_id = t.user_id
+    ORDER BY t.created_at DESC
   `);
 
   return result.rows;
@@ -30,16 +38,24 @@ exports.getTemoignageById = async (temoignageId) => {
   const result = await pool.query(
     `
     SELECT
-      temoignage_id,
-      user_id,
-      message,
-      rating,
-      image,
-      status,
-      created_at,
-      updated_at
-    FROM temoignages
-    WHERE temoignage_id = $1
+      t.temoignage_id,
+      t.user_id,
+      t.message,
+      t.rating,
+      t.image,
+      t.status,
+      t.created_at,
+      t.updated_at,
+      u.first_name,
+      u.last_name,
+      u.profile_image AS author_image,
+      COALESCE(
+        NULLIF(TRIM(CONCAT(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, ''))), ''),
+        'Apprenant'
+      ) AS author_name
+    FROM temoignages t
+    LEFT JOIN users u ON u.user_id = t.user_id
+    WHERE t.temoignage_id = $1
     `,
     [temoignageId]
   );
@@ -84,6 +100,66 @@ exports.createTemoignage = async (data) => {
   );
 
   return result.rows[0];
+};
+
+// =====================================================
+// GET LES TÉMOIGNAGES D'UN UTILISATEUR
+// =====================================================
+
+exports.getTemoignagesByUserId = async (userId) => {
+  const result = await pool.query(`
+    SELECT
+      t.temoignage_id,
+      t.user_id,
+      t.message,
+      t.rating,
+      t.image,
+      t.status,
+      t.created_at,
+      t.updated_at,
+      u.first_name,
+      u.last_name,
+      u.profile_image AS author_image,
+      COALESCE(
+        NULLIF(TRIM(CONCAT(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, ''))), ''),
+        'Apprenant'
+      ) AS author_name
+    FROM temoignages t
+    LEFT JOIN users u ON u.user_id = t.user_id
+    WHERE t.user_id = $1
+    ORDER BY t.created_at DESC
+  `, [userId]);
+
+  return result.rows;
+};
+
+// =====================================================
+// GET LES TÉMOIGNAGES PUBLIÉS
+// =====================================================
+
+exports.getPublishedTemoignages = async () => {
+  const result = await pool.query(`
+    SELECT
+      t.temoignage_id,
+      t.message,
+      t.rating,
+      t.image,
+      t.created_at,
+      t.user_id,
+      u.first_name,
+      u.last_name,
+      u.profile_image AS author_image,
+      COALESCE(
+        NULLIF(TRIM(CONCAT(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, ''))), ''),
+        'Apprenant'
+      ) AS author_name
+    FROM temoignages t
+    LEFT JOIN users u ON u.user_id = t.user_id
+    WHERE t.status = 'Publié'
+    ORDER BY t.created_at DESC
+  `);
+
+  return result.rows;
 };
 
 // =====================================================

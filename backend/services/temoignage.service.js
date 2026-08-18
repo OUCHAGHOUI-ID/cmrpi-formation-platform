@@ -33,6 +33,14 @@ exports.createTemoignage = async (data) => {
 };
 
 // =====================================================
+// GET TÉMOIGNAGES PUBLIÉS
+// =====================================================
+
+exports.getPublishedTemoignages = async () => {
+  return await temoignageModel.getPublishedTemoignages();
+};
+
+// =====================================================
 // MODIFIER UN TÉMOIGNAGE
 // =====================================================
 
@@ -71,4 +79,12 @@ exports.deleteTemoignage = async (temoignageId) => {
   await temoignageModel.deleteTemoignage(temoignageId);
 
   return existing;
+};
+
+// =====================================================
+// GET TÉMOIGNAGES PAR USER ID
+// =====================================================
+
+exports.getTemoignagesByUserId = async (userId) => {
+  return await temoignageModel.getTemoignagesByUserId(userId);
 };

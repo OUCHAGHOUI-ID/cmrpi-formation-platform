@@ -28,6 +28,7 @@ import CertificatesPage from '../pages/admin/certificates';
 import DocumentsPage from '../pages/admin/documents';
 import NotificationsPage from '../pages/admin/notifications';
 import ActualitesPage from '../pages/admin/actualites';
+import TemoignagesAdminPage from '../pages/admin/temoignages';
 import ActualiteDetail from '../pages/ActualiteDetail';
 import Actualites from '../pages/Actualites';
 import Forbidden from '../pages/Forbidden';
@@ -41,6 +42,7 @@ import CertificatsApprenant from '../pages/apprenant/Certificats';
 import DocumentsApprenant from '../pages/apprenant/Documents';
 import NotificationsApprenant from '../pages/apprenant/Notifications';
 import ParametresApprenant from '../pages/apprenant/Parametres';
+import TemoignagesApprenant from '../pages/apprenant/Temoignages';
 import PrivateRoute from './PrivateRoute';
 import AdminRoute from './AdminRoute';
 
@@ -69,6 +71,7 @@ export default function AppRoutes() {
           <Route path="certificates" element={<CertificatesPage />} />
           <Route path="documents" element={<DocumentsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="temoignages" element={<TemoignagesAdminPage />} />
           <Route path="actualites" element={<ActualitesPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<SettingsPage />} />
@@ -89,6 +92,12 @@ export default function AppRoutes() {
           <Route path="documents" element={<DocumentsApprenant />} />
           <Route path="notifications" element={<NotificationsApprenant />} />
           <Route path="parametres" element={<ParametresApprenant />} />
+        </Route>
+      </Route>
+
+      <Route element={<PrivateRoute />}>
+        <Route element={<ApprenantLayout />}>
+          <Route path="/temoignages" element={<TemoignagesApprenant />} />
         </Route>
       </Route>
 

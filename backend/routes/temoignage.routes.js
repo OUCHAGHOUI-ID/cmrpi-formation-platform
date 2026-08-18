@@ -59,10 +59,21 @@ const { isAdmin } = require('../middlewares/admin.middleware');
 router.get('/', verifyToken, isAdmin, temoignageController.getAllTemoignages);
 
 // =====================================================
+// GET TÉMOIGNAGES PUBLIÉS
+// GET /api/temoignages/publies
+// (public, sans auth)
+// =====================================================
+
+router.get('/publies', temoignageController.getPublishedTemoignages);
+
+// =====================================================
 // GET UN TÉMOIGNAGE
 // GET /api/temoignages/:id
 // (admin only)
 // =====================================================
+
+// route accessible to authenticated user to retrieve their own testimonials
+router.get('/me', verifyToken, temoignageController.getMyTemoignages);
 
 router.get('/:id', verifyToken, isAdmin, validateTemoignageId, temoignageController.getTemoignageById);
 

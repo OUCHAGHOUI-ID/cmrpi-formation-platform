@@ -127,3 +127,48 @@ exports.deleteTemoignage = async (req, res) => {
     });
   }
 };
+
+// =====================================================
+// GET /api/temoignages/publies
+// =====================================================
+
+exports.getPublishedTemoignages = async (req, res) => {
+  try {
+    const temoignages = await temoignageService.getPublishedTemoignages();
+
+    return res.status(200).json({
+      success: true,
+      data: temoignages,
+    });
+  } catch (error) {
+    console.error('Erreur GET temoignages publiés :', error);
+
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || 'Erreur serveur.',
+    });
+  }
+};
+
+// =====================================================
+// GET /api/temoignages/me
+// =====================================================
+
+exports.getMyTemoignages = async (req, res) => {
+  try {
+    const userId = req.user && req.user.user_id;
+    const temoignages = await temoignageService.getTemoignagesByUserId(userId);
+
+    return res.status(200).json({
+      success: true,
+      data: temoignages,
+    });
+  } catch (error) {
+    console.error('Erreur GET mes temoignages :', error);
+
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || 'Erreur serveur.',
+    });
+  }
+};
