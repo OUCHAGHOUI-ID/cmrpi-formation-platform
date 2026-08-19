@@ -5,7 +5,7 @@ import Sidebar from '../pages/admin/components/Sidebar';
 export default function AdminLayout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -17,7 +17,7 @@ export default function AdminLayout() {
         setSidebarOpen(false);
       } else {
         setSidebarOpen(true);
-        setSidebarCollapsed(true);
+        setSidebarCollapsed(false);
       }
     };
 

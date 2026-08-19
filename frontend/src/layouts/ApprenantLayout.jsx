@@ -6,7 +6,7 @@ import ApprenantHeader from '../pages/apprenant/components/ApprenantHeader'
 export default function ApprenantLayout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -18,7 +18,7 @@ export default function ApprenantLayout() {
         setSidebarOpen(false);
       } else {
         setSidebarOpen(true);
-        setSidebarCollapsed(true);
+        setSidebarCollapsed(false);
       }
     };
 
