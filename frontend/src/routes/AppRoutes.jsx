@@ -21,6 +21,8 @@ import AdminCategoriesPage from '../pages/admin/categories';
 import CategoriesPage from '../pages/Categories';
 import AdminFormationsPage from '../pages/admin/formations';
 import PublicFormationsPage from '../pages/Formations';
+import AdminSearchResults from '../pages/admin/SearchResults';
+import SearchResults from '../pages/SearchResults';
 import SessionsPage from '../pages/admin/sessions';
 import RegistrationsPage from '../pages/admin/registrations';
 import PaymentsPage from '../pages/admin/payments';
@@ -65,6 +67,7 @@ export default function AppRoutes() {
           <Route path="users" element={<UsersPage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="formations" element={<AdminFormationsPage />} />
+          <Route path="search" element={<AdminSearchResults />} />
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="registrations" element={<RegistrationsPage />} />
           <Route path="payments" element={<PaymentsPage />} />
@@ -85,6 +88,7 @@ export default function AppRoutes() {
           <Route path="dashboard" element={<DashboardApprenant />} />
           <Route path="profile" element={<ProfileApprenant />} />
           <Route path="formations" element={<FormationsApprenant />} />
+          <Route path="search" element={<SearchResults />} />
           <Route path="sessions" element={<SessionsApprenant />} />
           <Route path="inscriptions" element={<InscriptionsApprenant />} />
           <Route path="paiements" element={<PaiementsApprenant />} />

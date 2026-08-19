@@ -44,7 +44,7 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <AdminHeader />
+      
       <div className="rounded-[2rem] border border-slate-200/80 bg-white p-8 shadow-[0_24px_80px_-60px_rgba(15,23,42,0.24)]">
         <p className="text-sm font-semibold uppercase tracking-[0.35em] text-orange-500">Paramètres de la plateforme</p>
         <h1 className="mt-3 text-4xl font-semibold text-slate-950">Configuration générale du CMRPI</h1>

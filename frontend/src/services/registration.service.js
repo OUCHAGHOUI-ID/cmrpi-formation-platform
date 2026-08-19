@@ -1,9 +1,14 @@
 import api from './api';
 
+let _cacheMyRegistrations = null;
+let _cacheAdminRegistrations = null;
+
 const registrationService = {
   async getMyRegistrations() {
     const response = await api.get('/registrations');
-    return response.data?.data || response.data || [];
+    const data = response.data?.data || response.data || [];
+    _cacheMyRegistrations = Array.isArray(data) ? data : [];
+    return _cacheMyRegistrations;
   },
 
   async getRegistrationById(registrationId) {
@@ -14,7 +19,9 @@ const registrationService = {
 
   async getAdminRegistrations() {
     const response = await api.get('/registrations/admin');
-    return response.data?.data || response.data || [];
+    const data = response.data?.data || response.data || [];
+    _cacheAdminRegistrations = Array.isArray(data) ? data : [];
+    return _cacheAdminRegistrations;
   },
 
   async createRegistration(sessionId, formationId) {
@@ -34,5 +41,8 @@ const registrationService = {
     return api.delete(`/registrations/${id}`);
   },
 };
+
+registrationService.getCachedMyRegistrations = () => _cacheMyRegistrations;
+registrationService.getCachedAdminRegistrations = () => _cacheAdminRegistrations;
 
 export default registrationService;

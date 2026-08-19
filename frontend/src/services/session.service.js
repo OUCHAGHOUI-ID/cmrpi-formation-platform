@@ -1,5 +1,7 @@
 import api from './api';
 
+let _cacheSessions = null;
+
 const normalizeSession = (item = {}) => {
   const sessionId = item.session_id || item.id || null;
 
@@ -26,7 +28,9 @@ const sessionService = {
   async getSessions() {
     const response = await api.get('/sessions');
     const data = response.data?.data || response.data || [];
-    return Array.isArray(data) ? data.map(normalizeSession) : [];
+    const mapped = Array.isArray(data) ? data.map(normalizeSession) : [];
+    _cacheSessions = mapped;
+    return mapped;
   },
 
   async getSessionById(id) {
@@ -51,6 +55,8 @@ const sessionService = {
     return api.delete(`/sessions/${id}`);
   },
 };
+
+sessionService.getCachedSessions = () => _cacheSessions;
 
 export default sessionService;
 

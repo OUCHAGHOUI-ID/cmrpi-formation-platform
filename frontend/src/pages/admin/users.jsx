@@ -375,7 +375,7 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <AdminHeader />
+      
 
       <section className="rounded-[2rem] border border-slate-200/80 bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 p-8 text-white shadow-[0_40px_120px_-80px_rgba(15,23,42,0.8)]">
         <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
@@ -537,7 +537,7 @@ export default function UsersPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {pageUsers.map((user) => {
+                  {pageUsers.map((user, userIndex) => {
                     const roleInfo = getRole(user);
                     const statusInfo = getStatus(user);
                     const fullName = getFullName(user);
@@ -545,7 +545,7 @@ export default function UsersPage() {
                     const avatarLabel = fullName ? fullName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase() : 'U';
 
                     return (
-                      <tr key={user.id || user._id} className="border-t border-slate-200/80 transition hover:bg-slate-50">
+                      <tr key={`${user.user_id || user.id || user._id || user.email || 'user'}-${userIndex}`} className="border-t border-slate-200/80 transition hover:bg-slate-50">
                         <td className="whitespace-nowrap px-6 py-4">
                           <div className="inline-flex h-11 w-11 items-center justify-center rounded-3xl bg-slate-100 text-sm font-semibold text-slate-800">
                             {avatarLabel}
