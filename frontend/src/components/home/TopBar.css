@@ -37,6 +37,12 @@
   color: #DCE6F2;
 }
 
+.topbar-item a {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
 .language-select {
   padding: 0.2rem 0;
   border: 0;

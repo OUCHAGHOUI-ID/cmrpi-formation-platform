@@ -71,7 +71,7 @@
 
 .info-card .icon{ color: var(--orange); }
 .info-label{ color: var(--orange); font-weight:700; margin-bottom:6px; }
-.info-text{ color: var(--text-dark); }
+.info-text{ color: var(--text-dark); overflow-wrap: anywhere; }
 
 .contact-right .form-card{
   background:#fff;

@@ -3,8 +3,10 @@ import TopBar from '../components/home/TopBar';
 import Navbar from '../components/navbar';
 import Footer from '../components/home/Footer';
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { Globe } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { sendContactMessage } from '../services/contact.service';
+import { useParametres } from '../context/useParametres';
 import './Contact.css';
 
 const initialForm = {
@@ -17,6 +19,7 @@ const initialForm = {
 };
 
 export default function Contact() {
+  const { parametres } = useParametres();
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -106,7 +109,7 @@ export default function Contact() {
                 <div className="icon"><MapPin size={28} /></div>
                 <div className="info-copy">
                   <div className="info-label">ADRESSE</div>
-                  <div className="info-text">123 Bd Mohammed V, Casablanca 20000, Maroc</div>
+                  <div className="info-text">{parametres.adresse || ' '}</div>
                 </div>
               </div>
 
@@ -114,7 +117,7 @@ export default function Contact() {
                 <div className="icon"><Phone size={28} /></div>
                 <div className="info-copy">
                   <div className="info-label">TÉLÉPHONE</div>
-                  <div className="info-text">+212 5 22 33 44 55</div>
+                  <a className="info-text" href={parametres.telephone ? `tel:${parametres.telephone}` : undefined}>{parametres.telephone || ' '}</a>
                 </div>
               </div>
 
@@ -122,7 +125,15 @@ export default function Contact() {
                 <div className="icon"><Mail size={28} /></div>
                 <div className="info-copy">
                   <div className="info-label">EMAIL</div>
-                  <div className="info-text">contact@cmrpi.ma</div>
+                  <a className="info-text" href={parametres.email_contact ? `mailto:${parametres.email_contact}` : undefined}>{parametres.email_contact || ' '}</a>
+                </div>
+              </div>
+
+              <div className="info-card">
+                <div className="icon"><Globe size={28} /></div>
+                <div className="info-copy">
+                  <div className="info-label">SITE WEB</div>
+                  <a className="info-text break-all" href={parametres.site_web || undefined} target="_blank" rel="noopener noreferrer">{parametres.site_web || ' '}</a>
                 </div>
               </div>
 

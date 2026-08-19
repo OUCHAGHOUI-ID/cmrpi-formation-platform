@@ -1,9 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Award, TrendingUp } from 'lucide-react';
+import { useParametres } from '../../context/useParametres';
 import './Hero.css';
 
 export default function Hero() {
+  const { parametres } = useParametres();
+
   return (
     <section className="hero">
       <div className="hero-container">
@@ -23,7 +26,7 @@ export default function Hero() {
             Développez Vos{' '}
             <span className="text-orange">Compétences</span>
             <br />
-            avec le CMRPI
+            avec {parametres.nom_organisation || ''}
           </h1>
 
           {/* Description */}

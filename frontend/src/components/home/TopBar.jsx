@@ -1,20 +1,22 @@
 import React from 'react';
 import { Phone, Mail, Globe } from 'lucide-react';
+import { useParametres } from '../../context/useParametres';
 import './TopBar.css';
 
 export default function TopBar() {
+  const { parametres } = useParametres();
   return (
     <div className="topbar">
       <div className="topbar-container">
         <div className="topbar-left">
-          <div className="topbar-item">
+          {parametres.telephone && <div className="topbar-item">
             <Phone size={16} />
-            <span>+212 5 22 33 44 55</span>
-          </div>
-          <div className="topbar-item">
+            <a href={`tel:${parametres.telephone}`}>{parametres.telephone}</a>
+          </div>}
+          {parametres.email_contact && <div className="topbar-item">
             <Mail size={16} />
-            <span>contact@cmrpi.ma</span>
-          </div>
+            <a href={`mailto:${parametres.email_contact}`}>{parametres.email_contact}</a>
+          </div>}
         </div>
         <div className="topbar-right">
           <div className="topbar-language">

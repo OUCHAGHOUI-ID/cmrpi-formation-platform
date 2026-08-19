@@ -31,7 +31,7 @@ const menuItems = [
   { label: 'Notifications', to: '/admin/notifications', icon: Bell },
   { label: 'Actualités', to: '/admin/actualites', icon: FileText },
   { label: 'Témoignages', to: '/admin/temoignages', icon: FileText },
-  { label: 'Paramètres', to: '/admin/settings', icon: Settings },
+  { label: 'Paramètres', to: '/admin/parametres', icon: Settings },
 ];
 
 export default function Sidebar({ mobileOpen, collapsed, onClose }) {

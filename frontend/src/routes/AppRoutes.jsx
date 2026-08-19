@@ -15,7 +15,7 @@ import RegistrationConfirmation from '../pages/RegistrationConfirmation';
 import DashboardPage from '../pages/admin/dashboard';
 import About from '../pages/About';
 import Contact from '../pages/Contact';
-import SettingsPage from '../pages/admin/settings';
+import ParametresPage from '../pages/admin/parametres';
 import UsersPage from '../pages/admin/users';
 import AdminCategoriesPage from '../pages/admin/categories';
 import CategoriesPage from '../pages/Categories';
@@ -77,7 +77,7 @@ export default function AppRoutes() {
           <Route path="temoignages" element={<TemoignagesAdminPage />} />
           <Route path="actualites" element={<ActualitesPage />} />
           <Route path="profile" element={<ProfilePage />} />
-          <Route path="settings" element={<SettingsPage />} />
+          <Route path="parametres" element={<ParametresPage />} />
         </Route>
       </Route>
       <Route path="/403" element={<Forbidden />} />
