@@ -27,7 +27,7 @@ const menuItems = [
   { label: 'Documents', to: '/apprenant/documents', icon: FileText },
   { label: 'Témoignages', to: '/temoignages', icon: Quote },
   { label: 'Notifications', to: '/apprenant/notifications', icon: Bell },
-  { label: 'Paramètres', to: '/apprenant/parametres', icon: Settings },
+  { label: 'Paramètres', to: '/learner/parametres', icon: Settings },
 ];
 
 export default function Sidebar({ mobileOpen, collapsed, onClose }) {

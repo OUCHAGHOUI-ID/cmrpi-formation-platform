@@ -99,6 +99,12 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
+      <Route path="/learner" element={<PrivateRoute />}>
+        <Route element={<ApprenantLayout />}>
+          <Route path="parametres" element={<ParametresApprenant />} />
+        </Route>
+      </Route>
+
       <Route element={<PrivateRoute />}>
         <Route element={<ApprenantLayout />}>
           <Route path="/temoignages" element={<TemoignagesApprenant />} />

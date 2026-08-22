@@ -8,6 +8,8 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 
 const { pool } = require('./config/db');
+const userController = require('./controllers/user.controller');
+const { verifyToken } = require('./middlewares/auth.middleware');
 
 
 // =====================================================
@@ -30,6 +32,7 @@ const profileRoutes = require('./routes/profile.routes');
 const contactRoutes = require('./routes/contact.routes');
 const temoignageRoutes = require('./routes/temoignage.routes');
 const parametreRoutes = require('./routes/parametre.routes');
+const userPreferencesRoutes = require('./routes/user-preferences.routes');
 
 
 const app = express();
@@ -135,6 +138,12 @@ app.get('/', (req, res) => {
 app.use(
   '/api/auth',
   authRoutes
+);
+
+app.delete(
+  '/api/me/account',
+  verifyToken,
+  userController.deactivateMyAccount
 );
 
 
@@ -277,6 +286,15 @@ app.use(
 app.use(
   '/api/parametres',
   parametreRoutes
+);
+
+// =====================================================
+// MES PREFERENCES
+// =====================================================
+
+app.use(
+  '/api/me',
+  userPreferencesRoutes
 );
 
 // =====================================================

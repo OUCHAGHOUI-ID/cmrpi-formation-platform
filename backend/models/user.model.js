@@ -185,6 +185,19 @@ const deleteUser = async (userId) => {
   return result.rows[0] || null;
 };
 
+const deactivateUser = async (userId) => {
+  const query = `
+    UPDATE users
+    SET
+      is_active = false,
+      updated_at = CURRENT_TIMESTAMP
+    WHERE user_id = $1
+    RETURNING user_id, is_active
+  `;
+  const result = await pool.query(query, [userId]);
+  return result.rows[0] || null;
+};
+
 const getUsersByRoleName = async (roleName) => {
   const query = `
     SELECT
@@ -213,5 +226,6 @@ module.exports = {
   getUserById,
   updateUser,
   deleteUser,
+  deactivateUser,
   getUsersByRoleName,
 };
