@@ -1,11 +1,10 @@
 import { Clock, BarChart3 } from 'lucide-react';
 
-export default function FormationCard({ formation, session, progress = 0, onView, onSession }) {
+export default function FormationCard({ formation, session, onView, onSession }) {
   const imageUrl = formation.image || 'https://images.unsplash.com/photo-1496317899792-9d7dbcd928a1?auto=format&fit=crop&w=1200&q=80';
   const category = formation.category_name || formation.category || 'Général';
   const level = formation.level || 'Intermédiaire';
   const duration = formation.duration || 'N/A';
-  const progressValue = Math.min(100, Math.max(0, Number(progress) || 0));
 
   return (
     <article className="group overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-sm shadow-slate-200/40 transition duration-300 hover:-translate-y-0.5">
@@ -40,16 +39,6 @@ export default function FormationCard({ formation, session, progress = 0, onView
           <div className="flex items-center gap-2 rounded-3xl bg-slate-100 px-4 py-3 text-sm text-slate-700">
             <BarChart3 size={16} />
             <span>{level}</span>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-sm text-slate-500">
-            <span>Progression</span>
-            <span className="font-semibold text-slate-900">{progressValue}%</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-blue-700 transition-all duration-300" style={{ width: `${progressValue}%` }} />
           </div>
         </div>
 

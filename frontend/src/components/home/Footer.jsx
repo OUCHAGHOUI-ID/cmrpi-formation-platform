@@ -43,11 +43,8 @@ export default function Footer() {
         <div className="footer-section">
           <h5>Formations</h5>
           <ul>
-            <li><a href="#web">Développement Web</a></li>
-            <li><a href="#ai">Intelligence Artificielle</a></li>
-            <li><a href="#marketing">Marketing Digital</a></li>
-            <li><a href="#management">Management</a></li>
-            <li><a href="#security">Cybersécurité</a></li>
+            <li><a href="/formations">Intelligence Artificielle</a></li>
+            <li><a href="/formations">Cybersécurité</a></li>
           </ul>
         </div>
 
