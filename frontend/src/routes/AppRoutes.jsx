@@ -26,6 +26,7 @@ import SearchResults from '../pages/SearchResults';
 import SessionsPage from '../pages/admin/sessions';
 import RegistrationsPage from '../pages/admin/registrations';
 import PaymentsPage from '../pages/admin/payments';
+import BankTransfersAdminPage from '../pages/admin/bankTransfers';
 import CertificatesPage from '../pages/admin/certificates';
 import DocumentsPage from '../pages/admin/documents';
 import NotificationsPage from '../pages/admin/notifications';
@@ -71,6 +72,7 @@ export default function AppRoutes() {
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="registrations" element={<RegistrationsPage />} />
           <Route path="payments" element={<PaymentsPage />} />
+          <Route path="bank-transfers" element={<BankTransfersAdminPage />} />
           <Route path="certificates" element={<CertificatesPage />} />
           <Route path="documents" element={<DocumentsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />

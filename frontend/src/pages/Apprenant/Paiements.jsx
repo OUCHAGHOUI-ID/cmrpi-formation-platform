@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Clock, CreditCard, RefreshCcw, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import paymentService from '../../services/payment.service';
+import bankTransferService from '../../services/bankTransfer.service';
+import registrationService from '../../services/registration.service';
 
 function formatDate(value) {
   if (!value) return '-';
@@ -14,16 +16,28 @@ function formatDate(value) {
   });
 }
 
-function currency(value) {
+function currency(value, currencyCode = 'MAD') {
   if (value == null || value === '') return '-';
-  return `${Number(value).toLocaleString('fr-FR')} MAD`;
+  return `${Number(value).toLocaleString('fr-FR')} ${currencyCode}`;
+}
+
+function normalizeStatus(status) {
+  return String(status || '').trim().toLowerCase();
+}
+
+function isValidatedStatus(status) {
+  return ['validé', 'valide', 'validated', 'paid', 'payé'].includes(normalizeStatus(status));
+}
+
+function isPendingStatus(status) {
+  return ['en attente', 'pending'].includes(normalizeStatus(status));
 }
 
 function getStatusBadge(status) {
-  const s = String(status || '').toLowerCase();
-  if (s === 'validé' || s === 'valide' || s === 'paid' || s === 'payé') return { label: 'Validé', className: 'bg-emerald-100 text-emerald-700' };
-  if (s === 'en attente' || s === 'pending') return { label: 'En attente', className: 'bg-orange-100 text-orange-700' };
-  if (s === 'refusé' || s === 'refused' || s === 'declined') return { label: 'Refusé', className: 'bg-rose-100 text-rose-700' };
+  const normalizedStatus = normalizeStatus(status);
+  if (isValidatedStatus(status)) return { label: 'Validé', className: 'bg-emerald-100 text-emerald-700' };
+  if (isPendingStatus(status)) return { label: 'En attente', className: 'bg-orange-100 text-orange-700' };
+  if (['refusé', 'refuse', 'rejeté', 'rejete', 'rejected', 'refused', 'declined'].includes(normalizedStatus)) return { label: 'Refusé', className: 'bg-rose-100 text-rose-700' };
   return { label: status || '-', className: 'bg-slate-100 text-slate-700' };
 }
 
@@ -42,16 +56,52 @@ export default function PaiementsApprenant() {
     setError('');
 
     try {
-      const data = await paymentService.getMyPayments();
-      setPayments(Array.isArray(data) ? data.map((p) => ({
-        id: p.payment_id || p.id,
+      const results = await Promise.allSettled([
+        paymentService.getMyPayments(),
+        bankTransferService.getMyBankTransfers(),
+        registrationService.getMyRegistrations(),
+      ]);
+      const [stripeResult, bankResult, registrationResult] = results;
+      const stripePayments = stripeResult.status === 'fulfilled' && Array.isArray(stripeResult.value) ? stripeResult.value : [];
+      const bankTransfers = bankResult.status === 'fulfilled' && Array.isArray(bankResult.value) ? bankResult.value : [];
+      const registrations = registrationResult.status === 'fulfilled' && Array.isArray(registrationResult.value) ? registrationResult.value : [];
+      const registrationsById = new Map(
+        registrations.map((registration) => [
+          String(registration.registration_id || registration.id),
+          registration.formation_title || registration.formation_name || registration.formation?.title || '-',
+        ])
+      );
+
+      const normalizedStripePayments = stripePayments.map((p) => ({
+        id: `stripe-${p.payment_id || p.id}`,
         formation: p.formation_title || p.formation || p.formation_name || (p.formation?.title ?? '-'),
         amount: p.amount ?? p.montant ?? 0,
+        currency: p.currency || 'MAD',
         date: p.payment_date || p.created_at || p.date || null,
-        method: p.payment_method || p.method || p.methode || '-',
+        method: p.payment_method || p.method || p.methode || 'Carte bancaire',
         reference: p.transaction_reference || p.reference || p.ref || '-',
         status: p.status || p.statut || '-',
-      })) : []);
+      }));
+      const normalizedBankTransfers = bankTransfers.map((transfer) => ({
+        id: `bank-${transfer.id}`,
+        formation: transfer.formation_title || registrationsById.get(String(transfer.registration_id)) || '-',
+        amount: transfer.amount ?? 0,
+        currency: transfer.currency || 'MAD',
+        date: transfer.created_at || null,
+        method: 'Virement bancaire',
+        reference: transfer.reference || '-',
+        status: transfer.status || '-',
+      }));
+
+      setPayments([...normalizedStripePayments, ...normalizedBankTransfers].sort((first, second) => (
+        new Date(second.date || 0).getTime() - new Date(first.date || 0).getTime()
+      )));
+      if (stripeResult.status === 'rejected' && bankResult.status === 'rejected') {
+        throw stripeResult.reason;
+      }
+      if (stripeResult.status === 'rejected' || bankResult.status === 'rejected') {
+        setError('Une partie de vos paiements n’a pas pu être chargée.');
+      }
     } catch (err) {
       const message = err?.response?.data?.message || err?.message || 'Impossible de charger vos paiements.';
       setError(message);
@@ -75,13 +125,11 @@ export default function PaiementsApprenant() {
 
   const stats = useMemo(() => {
     const total = payments.reduce((sum, payment) => {
-      const status = String(payment.status || '').toLowerCase();
-      const isValid = ['validé', 'valide', 'payé', 'paid'].includes(status);
-      return sum + (isValid ? Number(payment.amount) || 0 : 0);
+      return sum + (isValidatedStatus(payment.status) ? Number(payment.amount) || 0 : 0);
     }, 0);
 
-    const validatedCount = payments.filter((payment) => ['validé', 'valide', 'payé', 'paid'].includes(String(payment.status || '').toLowerCase())).length;
-    const pendingCount = payments.filter((payment) => ['en attente', 'pending'].includes(String(payment.status || '').toLowerCase())).length;
+    const validatedCount = payments.filter((payment) => isValidatedStatus(payment.status)).length;
+    const pendingCount = payments.filter((payment) => isPendingStatus(payment.status)).length;
 
     return {
       totalEncaisse: total,
@@ -202,7 +250,7 @@ export default function PaiementsApprenant() {
                   return (
                     <tr key={payment.id || payment.reference} className="hover:bg-slate-50">
                       <td className="px-4 py-4 text-slate-900">{payment.formation}</td>
-                      <td className="px-4 py-4 text-slate-700">{currency(payment.amount)}</td>
+                      <td className="px-4 py-4 text-slate-700">{currency(payment.amount, payment.currency)}</td>
                       <td className="px-4 py-4 text-slate-700">{formatDate(payment.date)}</td>
                       <td className="px-4 py-4 text-slate-700">{payment.method}</td>
                       <td className="px-4 py-4 text-slate-700">{payment.reference}</td>

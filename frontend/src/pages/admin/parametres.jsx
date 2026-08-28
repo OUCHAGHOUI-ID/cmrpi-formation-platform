@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Globe2, Loader2, Save, ShieldCheck } from 'lucide-react';
+import { Globe2, Landmark, Loader2, Save, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import parametreService from '../../services/parametre.service';
 
@@ -13,9 +13,16 @@ const emptyForm = {
   linkedin: '',
   twitter: '',
   youtube: '',
+  bank_name: '',
+  bank_account_holder: '',
+  rib: '',
+  iban: '',
+  bic_swift: '',
 };
 
 const urlFields = ['site_web', 'facebook', 'linkedin', 'twitter', 'youtube'];
+
+const normalizeIban = (value = '') => String(value).replace(/\s+/g, '').toUpperCase();
 
 const getParametre = (data) => (Array.isArray(data) ? data[0] : data);
 
@@ -45,6 +52,32 @@ function validateForm(form) {
 
   if (form.telephone && !/^[+\d][\d\s().-]{5,49}$/.test(form.telephone)) {
     errors.telephone = 'Veuillez saisir un numéro de téléphone valide.';
+  }
+
+  if (form.bank_name && form.bank_name.trim().length > 255) {
+    errors.bank_name = 'Le nom de la banque ne doit pas dépasser 255 caractères.';
+  }
+
+  if (form.bank_account_holder && form.bank_account_holder.trim().length > 255) {
+    errors.bank_account_holder = 'Le titulaire du compte ne doit pas dépasser 255 caractères.';
+  }
+
+  if (form.rib && !/^[A-Za-z0-9\s-]{5,50}$/.test(form.rib.trim())) {
+    errors.rib = 'Veuillez saisir un RIB valide.';
+  }
+
+  if (form.iban) {
+    const normalizedIban = normalizeIban(form.iban);
+    if (!/^[A-Z]{2}[A-Z0-9]{26,34}$/.test(normalizedIban) || !normalizedIban.startsWith('MA')) {
+      errors.iban = 'L’IBAN renseigné est invalide. Vérifiez le pays, la longueur et les chiffres de contrôle.';
+    }
+  }
+
+  if (form.bic_swift) {
+    const normalizedBic = form.bic_swift.replace(/\s+/g, '').toUpperCase();
+    if (!/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(normalizedBic)) {
+      errors.bic_swift = 'Veuillez saisir un code BIC / SWIFT valide.';
+    }
   }
 
   return errors;
@@ -122,7 +155,12 @@ export default function ParametresPage() {
 
     setIsSaving(true);
     try {
-      const updated = await parametreService.updateParametre(1, form);
+      const payload = {
+        ...form,
+        iban: normalizeIban(form.iban),
+      };
+
+      const updated = await parametreService.updateParametre(1, payload);
       const nextForm = toFormData(updated);
       setForm(nextForm);
       setSavedForm(nextForm);
@@ -209,6 +247,25 @@ export default function ParametresPage() {
           </div>
         </section>
       </div>
+
+      <section className="rounded-[2rem] border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-slate-500">Section 3</p>
+            <h2 className="mt-2 text-xl font-semibold text-slate-950">Informations bancaires</h2>
+          </div>
+          <Landmark className="h-8 w-8 text-emerald-600" />
+        </div>
+        <div className="grid gap-5 lg:grid-cols-2">
+          <Field label="Banque" name="bank_name" value={form.bank_name} onChange={handleChange} error={errors.bank_name} />
+          <Field label="Titulaire du compte" name="bank_account_holder" value={form.bank_account_holder} onChange={handleChange} error={errors.bank_account_holder} />
+          <Field label="RIB" name="rib" value={form.rib} onChange={handleChange} error={errors.rib} />
+          <Field label="IBAN" name="iban" value={form.iban} onChange={handleChange} error={errors.iban} />
+          <div className="space-y-2 lg:col-span-2">
+            <Field label="BIC / SWIFT" name="bic_swift" value={form.bic_swift} onChange={handleChange} error={errors.bic_swift} />
+          </div>
+        </div>
+      </section>
 
       <section className="flex flex-col gap-3 rounded-[2rem] border border-slate-200/80 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-end">
         <button type="button" onClick={handleCancel} disabled={isSaving} className="rounded-2xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">

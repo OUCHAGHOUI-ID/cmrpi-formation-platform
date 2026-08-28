@@ -13,6 +13,11 @@ const publicDefaults = {
   linkedin: '',
   twitter: '',
   youtube: '',
+  bank_name: '',
+  bank_account_holder: '',
+  rib: '',
+  iban: '',
+  bic_swift: '',
 };
 
 const getParametre = (data) => (Array.isArray(data) ? data[0] : data);

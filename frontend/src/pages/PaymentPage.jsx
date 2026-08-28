@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Building2,
   CheckCircle2,
   CreditCard,
   Loader2,
   XCircle,
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 import TopBar from '../components/home/TopBar';
 import Navbar from '../components/navbar';
@@ -14,6 +16,8 @@ import Footer from '../components/home/Footer';
 
 import registrationService from '../services/registration.service';
 import paymentService from '../services/payment.service';
+import bankTransferService from '../services/bankTransfer.service';
+import BankTransferPayment from '../components/payment/BankTransferPayment';
 
 const SUCCESS_STATUSES = [
   'payé',
@@ -56,6 +60,10 @@ export default function PaymentPage() {
 
   const [registration, setRegistration] = useState(null);
   const [payment, setPayment] = useState(null);
+  const [bankTransfer, setBankTransfer] = useState(null);
+  const [bankTransfersError, setBankTransfersError] = useState('');
+  const [isBankTransferSubmitting, setIsBankTransferSubmitting] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('card');
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -80,19 +88,16 @@ export default function PaymentPage() {
       setError('');
 
       try {
-        const registrationData =
-          await registrationService.getRegistrationById(
-            registrationId
-          );
+        const registrationData = await registrationService.getRegistrationById(registrationId);
 
         if (!registrationData) {
           throw new Error('Inscription introuvable.');
         }
 
-        const payments =
-          await paymentService.getPaymentsByRegistrationId(
-            registrationId
-          );
+        const [payments, transfers] = await Promise.all([
+          paymentService.getPaymentsByRegistrationId(registrationId),
+          bankTransferService.getMyBankTransfers(),
+        ]);
 
         const currentPayment =
           Array.isArray(payments) && payments.length > 0
@@ -101,6 +106,11 @@ export default function PaymentPage() {
 
         setRegistration(registrationData);
         setPayment(currentPayment);
+        setBankTransfer(
+          (Array.isArray(transfers) ? transfers : []).find(
+            (transfer) => String(transfer.registration_id) === String(registrationId)
+          ) || null
+        );
       } catch (err) {
         console.error(
           'Erreur chargement paiement :',
@@ -207,6 +217,38 @@ export default function PaymentPage() {
 
       setError(message);
       setIsSubmitting(false);
+    }
+  };
+
+  const handleCreateBankTransfer = async () => {
+    if (!registration || isBankTransferSubmitting) return;
+
+    setBankTransfersError('');
+    setIsBankTransferSubmitting(true);
+
+    try {
+      const transfer = await bankTransferService.createBankTransfer({
+        registration_id: registration.registration_id || registrationId,
+        amount: registration.formation_price,
+        currency: 'MAD',
+      });
+
+      setBankTransfer(transfer);
+      toast.success('Votre demande de paiement par virement bancaire a été enregistrée.');
+    } catch (err) {
+      const status = err?.status || err?.response?.status;
+      const message = status === 400
+        ? 'Impossible d’enregistrer le virement. Vérifiez les informations de votre inscription.'
+        : status === 401
+          ? 'Votre session a expiré. Veuillez vous reconnecter.'
+          : status === 403
+            ? 'Vous n’êtes pas autorisé à effectuer cette opération.'
+            : 'Une erreur est survenue sur le serveur. Veuillez réessayer.';
+
+      setBankTransfersError(message);
+      toast.error(message);
+    } finally {
+      setIsBankTransferSubmitting(false);
     }
   };
 
@@ -320,6 +362,7 @@ export default function PaymentPage() {
 
             ) : (
 
+              <>
               <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
 
                 {/* ====================================
@@ -495,6 +538,47 @@ export default function PaymentPage() {
                   ) : (
 
                     <>
+                      <div className="space-y-3">
+                        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">
+                          Choisissez votre mode de paiement
+                        </p>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <button
+                            type="button"
+                            onClick={() => setPaymentMethod('card')}
+                            className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition ${paymentMethod === 'card' ? 'border-blue-700 bg-blue-50 text-[#142A61]' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
+                          >
+                            <CreditCard size={20} />
+                            <span>
+                              <strong className="block text-sm">Carte bancaire</strong>
+                              <small className="text-xs text-slate-500">Paiement sécurisé avec Stripe</small>
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPaymentMethod('bank-transfer')}
+                            className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition ${paymentMethod === 'bank-transfer' ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
+                          >
+                            <Building2 size={20} />
+                            <span>
+                              <strong className="block text-sm">Virement bancaire</strong>
+                              <small className="text-xs text-slate-500">Pour les entreprises et organisations</small>
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {paymentMethod === 'bank-transfer' ? (
+                        <BankTransferPayment
+                          amount={registration.formation_price}
+                          formation={registration.formation_title}
+                          transfer={bankTransfer}
+                          error={bankTransfersError}
+                          isSubmitting={isBankTransferSubmitting}
+                          onSubmit={handleCreateBankTransfer}
+                        />
+                      ) : (
+                        <>
                       {/* Stripe */}
                       <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
 
@@ -582,6 +666,9 @@ export default function PaymentPage() {
                         directement sur Stripe.
                       </p>
 
+                        </>
+                      )}
+
                     </>
 
                   )}
@@ -589,6 +676,8 @@ export default function PaymentPage() {
                 </div>
 
               </div>
+
+              </>
 
             )}
 

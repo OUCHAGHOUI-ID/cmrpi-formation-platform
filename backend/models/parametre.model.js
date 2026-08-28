@@ -17,9 +17,10 @@ const createParametre = async (data) => {
   const query = `
     INSERT INTO parametres (
       nom_organisation, site_web, email_contact, telephone, adresse,
-      facebook, linkedin, twitter, youtube
+      facebook, linkedin, twitter, youtube,
+      bank_name, bank_account_holder, rib, iban, bic_swift
     )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
     RETURNING *
   `;
   const values = [
@@ -32,6 +33,11 @@ const createParametre = async (data) => {
     data.linkedin || null,
     data.twitter || null,
     data.youtube || null,
+    data.bank_name || null,
+    data.bank_account_holder || null,
+    data.rib || null,
+    data.iban || null,
+    data.bic_swift || null,
   ];
   const result = await pool.query(query, values);
   return result.rows[0];
@@ -49,8 +55,13 @@ const updateParametre = async (parametreId, data) => {
         linkedin = $7,
         twitter = $8,
         youtube = $9,
+        bank_name = $10,
+        bank_account_holder = $11,
+        rib = $12,
+        iban = $13,
+        bic_swift = $14,
         updated_at = CURRENT_TIMESTAMP
-    WHERE id = $10
+    WHERE id = $15
     RETURNING *
   `;
   const values = [
@@ -63,6 +74,11 @@ const updateParametre = async (parametreId, data) => {
     data.linkedin || null,
     data.twitter || null,
     data.youtube || null,
+    data.bank_name || null,
+    data.bank_account_holder || null,
+    data.rib || null,
+    data.iban || null,
+    data.bic_swift || null,
     parametreId,
   ];
   const result = await pool.query(query, values);
