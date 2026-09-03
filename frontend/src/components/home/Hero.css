@@ -1,9 +1,18 @@
+/* =========================================
+   HERO
+========================================= */
+
 .hero {
   position: relative;
   overflow: hidden;
   background: #14285C;
   color: #fff;
 }
+
+
+/* =========================================
+   DECORATIONS BACKGROUND
+========================================= */
 
 .hero::before,
 .hero::after {
@@ -28,292 +37,583 @@
   bottom: -300px;
 }
 
+
+/* =========================================
+   CONTAINER
+========================================= */
+
 .hero-container {
   position: relative;
   z-index: 1;
+
   width: min(100%, 1400px);
   min-height: 620px;
+
   margin: 0 auto;
   padding: 3.6rem 2rem 2rem;
+
   display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(520px, 1.04fr);
+  grid-template-columns:
+    minmax(0, 0.96fr)
+    minmax(520px, 1.04fr);
+
   align-items: center;
   gap: 3rem;
 }
+
+
+/* =========================================
+   LEFT
+========================================= */
 
 .hero-left {
   min-width: 0;
 }
 
+
+/* =========================================
+   BADGE
+========================================= */
+
 .hero-badge {
   display: inline-flex;
+
   padding: 0.65rem 1.1rem;
+
   border: 1px solid rgba(245, 158, 11, 0.75);
   border-radius: 999px;
+
   color: #F59E0B;
+
   font-size: 0.8rem;
   font-weight: 800;
+
   letter-spacing: 0.02em;
 }
 
+
+/* =========================================
+   TITLE
+========================================= */
+
 .hero-title {
   margin: 1.5rem 0 1.3rem;
+
   color: #fff;
+
   font-size: clamp(3rem, 5vw, 4.5rem);
+
   line-height: 1.04;
+
   letter-spacing: -0.06em;
+
   font-weight: 800;
 }
+
+
+/* Texte orange */
 
 .text-orange {
   color: #F59E0B;
 }
 
+
+/* =========================================
+   DESCRIPTION
+========================================= */
+
 .hero-description {
   max-width: 680px;
+
   margin: 0;
+
   color: rgba(255, 255, 255, 0.78);
+
   font-size: 1.1rem;
+
   line-height: 1.8;
 }
 
+
+/* =========================================
+   BUTTONS / LINKS
+========================================= */
+
 .hero-buttons {
   display: flex;
+
   flex-wrap: wrap;
+
   gap: 1rem;
+
   margin: 2.2rem 0 2.8rem;
 }
 
-.hero-buttons button {
+
+/*
+  IMPORTANT :
+  Les boutons sont maintenant des <Link>.
+  On utilise donc .hero-buttons a
+*/
+
+.hero-buttons a {
   min-height: 72px;
+
   padding: 0 2rem;
+
   border-radius: 14px;
+
   font: inherit;
+
   font-weight: 800;
+
   cursor: pointer;
-  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 0.7rem;
+
+  text-decoration: none;
+
+  box-sizing: border-box;
 }
+
+
+/* =========================================
+   BOUTON FORMATIONS
+========================================= */
 
 .hero-buttons .btn-primary {
   border: 0;
+
   background: #F59E0B;
+
   color: #fff;
-  box-shadow: 0 12px 25px rgba(245, 158, 11, 0.2);
+
+  box-shadow:
+    0 12px 25px rgba(245, 158, 11, 0.2);
 }
+
+
+/* Hover formations */
 
 .hero-buttons .btn-primary:hover {
   background: #D98200;
+
   transform: translateY(-3px);
+
+  box-shadow:
+    0 16px 30px rgba(245, 158, 11, 0.28);
 }
+
+
+/* =========================================
+   BOUTON À PROPOS
+========================================= */
 
 .hero-buttons .btn-secondary {
   border: 1px solid rgba(255, 255, 255, 0.28);
+
   background: rgba(255, 255, 255, 0.08);
+
   color: #fff;
 }
 
+
+/* Hover À propos */
+
 .hero-buttons .btn-secondary:hover {
   background: rgba(255, 255, 255, 0.16);
+
   transform: translateY(-3px);
 }
 
+
+/* =========================================
+   STATS
+========================================= */
+
 .hero-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
   gap: 1.5rem;
 }
 
+
 .stat-number {
   color: #F59E0B;
+
   font-size: 2rem;
+
   font-weight: 800;
 }
 
+
 .stat-label {
   margin-top: 0.2rem;
+
   color: rgba(255, 255, 255, 0.74);
+
   font-size: 0.88rem;
 }
+
+
+/* =========================================
+   RIGHT
+========================================= */
 
 .hero-right {
   position: relative;
 }
 
+
+/* =========================================
+   IMAGE CONTAINER
+========================================= */
+
 .hero-image-container {
   position: relative;
+
   height: 550px;
 }
 
+
+/* =========================================
+   MAIN IMAGE
+========================================= */
+
 .hero-image {
   position: relative;
+
   z-index: 1;
+
   width: 100%;
+
   height: 100%;
+
   border-radius: 24px;
+
   object-fit: cover;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.23);
+
+  box-shadow:
+    0 25px 50px rgba(0, 0, 0, 0.23);
 }
+
+
+/* =========================================
+   CIRCLES
+========================================= */
 
 .circle-decoration {
   position: absolute;
+
   border-radius: 50%;
+
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+
 .circle-1 {
   width: 260px;
+
   height: 260px;
+
   top: -100px;
+
   right: -100px;
 }
 
+
 .circle-2 {
   width: 180px;
+
   height: 180px;
+
   bottom: -60px;
+
   left: -65px;
 }
 
+
+/* =========================================
+   FLOATING CARDS
+========================================= */
+
 .hero-card {
   position: absolute;
+
   z-index: 3;
+
   background: #fff;
+
   border-radius: 18px;
+
   color: #14285C;
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.2);
+
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.2);
 }
+
+
+/* =========================================
+   CERTIFICATION CARD
+========================================= */
 
 .card-certified {
   top: 30px;
+
   right: -24px;
+
   width: 135px;
+
   padding: 1.1rem;
 }
 
+
+/* =========================================
+   STATS CARD
+========================================= */
+
 .card-stats {
   bottom: -28px;
+
   left: -35px;
+
   width: 260px;
+
   padding: 1.25rem;
 }
+
+
+/* =========================================
+   CARD CONTENT
+========================================= */
 
 .card-content {
   text-align: center;
 }
 
+
+/* Award */
+
 .card-award {
   color: #F59E0B;
 }
 
+
+/* Badge */
+
 .card-badge {
   margin-top: 0.3rem;
+
   font-weight: 800;
 }
+
+
+/* Card text */
 
 .card-content p,
 .card-label {
   margin: 0.15rem 0 0;
+
   color: #64748B;
+
   font-size: 0.86rem;
 }
 
+
+/* =========================================
+   TRENDING ICON
+========================================= */
+
 .card-trending {
   float: left;
+
   margin-right: 0.65rem;
+
   padding: 0.45rem;
+
   width: 48px;
+
   height: 48px;
+
   border-radius: 12px;
+
   background: #EEF5FD;
+
   color: #14285C;
 }
 
+
+/* =========================================
+   CARD NUMBER
+========================================= */
+
 .card-number {
   color: #14285C;
+
   font-size: 1.9rem;
+
   font-weight: 800;
+
   text-align: left;
 }
+
+
+/* Card label */
 
 .card-stats .card-label {
   text-align: left;
 }
 
+
+/* =========================================
+   TABLET / SMALL DESKTOP
+========================================= */
+
 @media (max-width: 1100px) {
+
   .hero-container {
-    grid-template-columns: 1fr 0.9fr;
+    grid-template-columns:
+      1fr
+      0.9fr;
+
     gap: 1.5rem;
   }
+
 
   .hero-title {
     font-size: 3.2rem;
   }
 
+
   .hero-image-container {
     height: 460px;
   }
+
 }
 
+
+/* =========================================
+   TABLET
+========================================= */
+
 @media (max-width: 800px) {
+
   .hero-container {
     grid-template-columns: 1fr;
+
     min-height: auto;
-    padding: 3rem 1rem 4rem;
+
+    padding:
+      3rem
+      1rem
+      4rem;
   }
 
+
   .hero-title {
-    font-size: clamp(2.6rem, 10vw, 4rem);
+    font-size:
+      clamp(
+        2.6rem,
+        10vw,
+        4rem
+      );
   }
+
 
   .hero-description {
     font-size: 1rem;
   }
 
+
   .hero-stats {
     gap: 0.75rem;
   }
 
+
   .hero-image-container {
     height: 350px;
-    margin: 1rem 1.5rem 2rem;
+
+    margin:
+      1rem
+      1.5rem
+      2rem;
   }
+
 
   .card-certified {
     right: -15px;
   }
 
+
   .card-stats {
     left: -18px;
   }
+
 }
 
+
+/* =========================================
+   MOBILE
+========================================= */
+
 @media (max-width: 500px) {
+
   .hero-buttons {
     flex-direction: column;
   }
 
-  .hero-buttons button {
+
+  /*
+    Les Link deviennent pleine largeur
+  */
+
+  .hero-buttons a {
     width: 100%;
   }
 
+
   .hero-stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns:
+      repeat(2, 1fr);
   }
+
 
   .hero-image-container {
     height: 280px;
+
     margin-inline: 0.8rem;
   }
 
+
   .card-certified {
     top: 15px;
+
     right: -8px;
+
     width: 115px;
+
     padding: 0.8rem;
   }
 
+
   .card-stats {
     left: -8px;
+
     width: 210px;
   }
+
 }

@@ -9,6 +9,7 @@ import {
   CalendarDays,
   ClipboardList,
   CreditCard,
+  Landmark,
   Award,
   FileText,
   Bell,
@@ -27,11 +28,12 @@ const menuItems = [
   { label: 'Inscriptions', to: '/admin/registrations', icon: ClipboardList },
   { label: 'Paiements', to: '/admin/payments', icon: CreditCard },
   { label: 'Certificats', to: '/admin/certificates', icon: Award },
+  { label: 'Virements bancaires', to: '/admin/bank-transfers', icon: Landmark },
   { label: 'Documents', to: '/admin/documents', icon: FileText },
   { label: 'Notifications', to: '/admin/notifications', icon: Bell },
   { label: 'Actualités', to: '/admin/actualites', icon: FileText },
   { label: 'Témoignages', to: '/admin/temoignages', icon: FileText },
-  { label: 'Paramètres', to: '/admin/settings', icon: Settings },
+  { label: 'Paramètres', to: '/admin/parametres', icon: Settings },
 ];
 
 export default function Sidebar({ mobileOpen, collapsed, onClose }) {
@@ -61,7 +63,6 @@ export default function Sidebar({ mobileOpen, collapsed, onClose }) {
               </div>
             )}
           </div>
-
           {!collapsed && (
             <div className="mt-5 inline-flex rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-orange-300 shadow-sm">
               ESPACE ADMINISTRATEUR

@@ -101,6 +101,11 @@
   color: rgba(255, 255, 255, 0.9);
 }
 
+.contact-item a {
+  color: rgba(255, 255, 255, 0.9);
+  overflow-wrap: anywhere;
+}
+
 .footer-bottom {
   background: var(--primary-dark);
   padding: 2rem;

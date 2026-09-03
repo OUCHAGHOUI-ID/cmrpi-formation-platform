@@ -47,7 +47,6 @@ export default function MesFormations() {
           registration,
           session,
           formation,
-          progress: registration.progress || formation.progress || 0,
         });
       }
 
@@ -141,7 +140,6 @@ export default function MesFormations() {
               key={item.formation.id || item.formation.formation_id}
               formation={item.formation}
               session={item.session}
-              progress={item.progress}
               onView={() => handleView(item.formation, item.session)}
               onSession={() => handleSessionClick(item.session)}
             />

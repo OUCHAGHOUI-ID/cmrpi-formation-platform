@@ -1,5 +1,7 @@
 import api from './api';
 
+let _cacheDocuments = null;
+
 // =====================================================
 // URL FICHIER
 // =====================================================
@@ -165,7 +167,9 @@ export async function getAllDocuments() {
     return [];
   }
 
-  return data.map(normalizeDocument);
+  const mapped = data.map(normalizeDocument);
+  _cacheDocuments = mapped;
+  return mapped;
 }
 
 
@@ -193,6 +197,10 @@ export async function getDocument(id) {
     {};
 
   return normalizeDocument(data);
+}
+
+export function getCachedDocuments() {
+  return _cacheDocuments;
 }
 
 

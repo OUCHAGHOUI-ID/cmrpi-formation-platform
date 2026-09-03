@@ -25,6 +25,11 @@ export const changePassword = async (passwordData) => {
   return response.data;
 };
 
+export const deleteAccount = async () => {
+  const response = await api.delete('/me/account');
+  return response.data;
+};
+
 export const logout = async () => {
   return Promise.resolve();
 };

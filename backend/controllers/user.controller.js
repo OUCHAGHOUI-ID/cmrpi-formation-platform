@@ -59,3 +59,12 @@ exports.deleteUser = async (req, res) => {
     res.status(error.statusCode || 500).json({ message: error.message });
   }
 };
+
+exports.deactivateMyAccount = async (req, res) => {
+  try {
+    await userService.deactivateUser(req.user.user_id);
+    res.status(200).json({ message: 'Compte désactivé avec succès' });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ message: error.message });
+  }
+};

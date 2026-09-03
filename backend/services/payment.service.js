@@ -170,7 +170,7 @@ exports.createCheckoutSession = async (registrationId, user) => {
     line_items: [
       {
         price_data: {
-          currency: 'eur',
+          currency: 'mad',
           product_data: {
             name:
               registration.formation_name ||

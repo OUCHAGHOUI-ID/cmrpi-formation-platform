@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
+import { useParametres } from '../../context/useParametres';
 import '../home/Navbar.css';
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { parametres } = useParametres();
 
   useEffect(() => {
     const updateMenuState = () => setMobileMenuOpen(window.innerWidth > 800);
@@ -25,7 +27,7 @@ export default function Navbar() {
         <div className="navbar-logo">
           <span className="logo-mark">CM</span>
           <span className="logo-copy">
-            <strong>CMRPI</strong>
+            <strong>{parametres.nom_organisation || ''}</strong>
             <small>Centre Marocain de Recherche</small>
           </span>
         </div>

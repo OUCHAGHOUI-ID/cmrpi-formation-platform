@@ -15,15 +15,18 @@ import RegistrationConfirmation from '../pages/RegistrationConfirmation';
 import DashboardPage from '../pages/admin/dashboard';
 import About from '../pages/About';
 import Contact from '../pages/Contact';
-import SettingsPage from '../pages/admin/settings';
+import ParametresPage from '../pages/admin/parametres';
 import UsersPage from '../pages/admin/users';
 import AdminCategoriesPage from '../pages/admin/categories';
 import CategoriesPage from '../pages/Categories';
 import AdminFormationsPage from '../pages/admin/formations';
 import PublicFormationsPage from '../pages/Formations';
+import AdminSearchResults from '../pages/admin/SearchResults';
+import SearchResults from '../pages/SearchResults';
 import SessionsPage from '../pages/admin/sessions';
 import RegistrationsPage from '../pages/admin/registrations';
 import PaymentsPage from '../pages/admin/payments';
+import BankTransfersAdminPage from '../pages/admin/bankTransfers';
 import CertificatesPage from '../pages/admin/certificates';
 import DocumentsPage from '../pages/admin/documents';
 import NotificationsPage from '../pages/admin/notifications';
@@ -65,16 +68,18 @@ export default function AppRoutes() {
           <Route path="users" element={<UsersPage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="formations" element={<AdminFormationsPage />} />
+          <Route path="search" element={<AdminSearchResults />} />
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="registrations" element={<RegistrationsPage />} />
           <Route path="payments" element={<PaymentsPage />} />
+          <Route path="bank-transfers" element={<BankTransfersAdminPage />} />
           <Route path="certificates" element={<CertificatesPage />} />
           <Route path="documents" element={<DocumentsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="temoignages" element={<TemoignagesAdminPage />} />
           <Route path="actualites" element={<ActualitesPage />} />
           <Route path="profile" element={<ProfilePage />} />
-          <Route path="settings" element={<SettingsPage />} />
+          <Route path="parametres" element={<ParametresPage />} />
         </Route>
       </Route>
       <Route path="/403" element={<Forbidden />} />
@@ -85,12 +90,19 @@ export default function AppRoutes() {
           <Route path="dashboard" element={<DashboardApprenant />} />
           <Route path="profile" element={<ProfileApprenant />} />
           <Route path="formations" element={<FormationsApprenant />} />
+          <Route path="search" element={<SearchResults />} />
           <Route path="sessions" element={<SessionsApprenant />} />
           <Route path="inscriptions" element={<InscriptionsApprenant />} />
           <Route path="paiements" element={<PaiementsApprenant />} />
           <Route path="certificats" element={<CertificatsApprenant />} />
           <Route path="documents" element={<DocumentsApprenant />} />
           <Route path="notifications" element={<NotificationsApprenant />} />
+          <Route path="parametres" element={<ParametresApprenant />} />
+        </Route>
+      </Route>
+
+      <Route path="/learner" element={<PrivateRoute />}>
+        <Route element={<ApprenantLayout />}>
           <Route path="parametres" element={<ParametresApprenant />} />
         </Route>
       </Route>

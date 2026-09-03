@@ -267,6 +267,11 @@
   color: #F59E0B;
 }
 
+.quick-contact-details a {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
 .quick-contact-button {
   display: inline-flex;
   align-items: center;

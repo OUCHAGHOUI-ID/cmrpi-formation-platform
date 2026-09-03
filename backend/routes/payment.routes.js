@@ -4,11 +4,14 @@ const router = express.Router();
 
 const paymentController = require('../controllers/payment.controller');
 const webhookController = require('../controllers/payment.webhook.controller');
+const bankTransferRoutes = require('./bankTransfer.routes');
 
 const paymentValidator = require('../validators/payment.validator');
 
 const { verifyToken } = require('../middlewares/auth.middleware');
 const { isAdmin } = require('../middlewares/admin.middleware');
+
+router.use('/bank-transfer', bankTransferRoutes);
 
 /*
 =====================================================

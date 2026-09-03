@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../pages/admin/components/Sidebar';
+import AdminHeader from '../pages/admin/components/AdminHeader';
 
 export default function AdminLayout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -17,7 +18,7 @@ export default function AdminLayout() {
         setSidebarOpen(false);
       } else {
         setSidebarOpen(true);
-        setSidebarCollapsed(true);
+        setSidebarCollapsed(false);
       }
     };
 
@@ -48,21 +49,33 @@ export default function AdminLayout() {
           onClose={() => setSidebarOpen(false)}
         />
 
-        <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
-          <div className="mx-auto w-full max-w-[1380px]">
-            <Outlet
-              context={{
-                toggleSidebar: () => {
-                  if (isMobile) {
-                    setSidebarOpen((prev) => !prev);
-                  } else {
-                    setSidebarCollapsed((prev) => !prev);
-                  }
-                },
-                sidebarCollapsed,
-              }}
-            />
-          </div>
+        <main className="flex-1 min-w-0">
+          <>
+            <AdminHeader toggleSidebar={() => {
+              if (isMobile) {
+                setSidebarOpen((prev) => !prev);
+              } else {
+                setSidebarCollapsed((prev) => !prev);
+              }
+            }} />
+
+            <div className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
+              <div className="mx-auto w-full max-w-[1380px]">
+                <Outlet
+                  context={{
+                    toggleSidebar: () => {
+                      if (isMobile) {
+                        setSidebarOpen((prev) => !prev);
+                      } else {
+                        setSidebarCollapsed((prev) => !prev);
+                      }
+                    },
+                    sidebarCollapsed,
+                  }}
+                />
+              </div>
+            </div>
+          </>
         </main>
       </div>
     </div>

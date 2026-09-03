@@ -12,7 +12,6 @@ export default function SessionTable({ sessions, onView }) {
               <th className="px-4 py-4 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Date fin</th>
               <th className="px-4 py-4 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Places restantes</th>
               <th className="px-4 py-4 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Statut</th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Action</th>
             </tr>
           </thead>
           <tbody>

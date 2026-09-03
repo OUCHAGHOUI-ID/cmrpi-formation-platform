@@ -64,15 +64,6 @@ export default function SessionRow({ session, onView }) {
           {statusInfo.label}
         </span>
       </td>
-      <td className="px-4 py-4 align-top">
-        <button
-          type="button"
-          onClick={onView}
-          className="inline-flex items-center justify-center rounded-3xl bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
-        >
-          Voir détails
-        </button>
-      </td>
     </tr>
   );
 }

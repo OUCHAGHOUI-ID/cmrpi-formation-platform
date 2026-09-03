@@ -298,7 +298,7 @@ export default function TemoignagesAdminPage() {
 
   return (
     <div className="space-y-6">
-      <AdminHeader />
+      
 
       <div className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
         <p className="text-sm font-semibold uppercase tracking-[0.3em] text-orange-400">Espace administrateur</p>

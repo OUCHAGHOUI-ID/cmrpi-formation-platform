@@ -101,3 +101,13 @@ exports.updateUser = async (userId, data) => {
 exports.deleteUser = async (userId) => {
   return await userModel.deleteUser(userId);
 };
+
+exports.deactivateUser = async (userId) => {
+  const user = await userModel.deactivateUser(userId);
+  if (!user) {
+    const error = new Error('Utilisateur introuvable.');
+    error.statusCode = 404;
+    throw error;
+  }
+  return user;
+};

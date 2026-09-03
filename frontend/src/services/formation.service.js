@@ -1,5 +1,8 @@
 import api from './api';
 
+let _cacheFormations = null;
+let _cacheCategories = null;
+
 const resolveImageUrl = (image) => {
   if (!image) return '';
   if (/^https?:\/\//i.test(image)) return image;
@@ -69,7 +72,9 @@ const formationService = {
     const response = await api.get('/formations');
     console.info('[formations] API response', response.data);
     const data = response.data?.data || response.data || [];
-    return Array.isArray(data) ? data.map(normalizeFormation) : [];
+    const mapped = Array.isArray(data) ? data.map(normalizeFormation) : [];
+    _cacheFormations = mapped;
+    return mapped;
   },
 
   async getFormationById(id) {
@@ -115,8 +120,13 @@ const formationService = {
   async getCategories() {
     const response = await api.get('/categories');
     const data = response.data?.data || response.data || [];
-    return Array.isArray(data) ? data : [];
+    const mapped = Array.isArray(data) ? data : [];
+    _cacheCategories = mapped;
+    return mapped;
   },
 };
+
+formationService.getCachedFormations = () => _cacheFormations;
+formationService.getCachedCategories = () => _cacheCategories;
 
 export default formationService;

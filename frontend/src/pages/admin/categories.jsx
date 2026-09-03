@@ -91,7 +91,7 @@ export default function CategoriesPage() {
   if (isInitialLoading) {
     return (
       <div className="space-y-6">
-        <AdminHeader />
+        
         <div className="flex items-center justify-center rounded-[2rem] border border-slate-200/80 bg-white p-12 shadow-sm">
           <div className="space-y-4 text-center">
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-blue-600 border-t-transparent animate-spin" />
@@ -185,7 +185,7 @@ export default function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <AdminHeader />
+      
 
       {/* En-tête avec titre et bouton */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

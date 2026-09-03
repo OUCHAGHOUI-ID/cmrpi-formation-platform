@@ -82,9 +82,51 @@ const extractFormationId = (data = {}) => {
   return null;
 };
 
+const extractRegistrationId = (data = {}) => {
+  const candidates = [
+    data.registration_id,
+    data.registrationId,
+  ];
+
+  for (const candidate of candidates) {
+    if (
+      candidate === undefined ||
+      candidate === null ||
+      candidate === ''
+    ) {
+      continue;
+    }
+
+    if (typeof candidate === 'number') {
+      return Number.isInteger(candidate) && candidate > 0
+        ? candidate
+        : null;
+    }
+
+    if (typeof candidate === 'string') {
+      const trimmed = candidate.trim();
+
+      if (!trimmed) {
+        continue;
+      }
+
+      const parsedValue = Number(trimmed);
+
+      if (Number.isInteger(parsedValue) && parsedValue > 0) {
+        return parsedValue;
+      }
+    }
+  }
+
+  return null;
+};
+
 
 exports.extractFormationId =
   extractFormationId;
+
+exports.extractRegistrationId =
+  extractRegistrationId;
 
 
 // =====================================================
@@ -100,29 +142,14 @@ exports.validateDocument = [
   body()
     .custom((value, { req }) => {
       const formationId = extractFormationId(req.body);
-      const registrationId =
-        req.body.registration_id ||
-        req.body.registrationId;
+      const registrationId = extractRegistrationId(req.body);
 
-      if (
-        registrationId === undefined ||
-        registrationId === null ||
-        registrationId === ''
-      ) {
+      if (registrationId === null) {
         if (formationId === null) {
           throw new Error('Formation invalide.');
         }
 
         return true;
-      }
-
-      const parsedRegistrationId = Number(registrationId);
-
-      if (
-        !Number.isInteger(parsedRegistrationId) ||
-        parsedRegistrationId <= 0
-      ) {
-        throw new Error('Inscription invalide.');
       }
 
       return true;

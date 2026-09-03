@@ -67,8 +67,15 @@ api.interceptors.request.use((config) => {
     }
 
     config.headers.Authorization = `Bearer ${token}`;
+    // mask token in logs for security
+    try {
+      const raw = config.headers.Authorization || '';
+      const masked = raw ? `${raw.slice(0, 10)}...${raw.slice(-6)}` : raw;
+      console.log('[api] Authorization header:', masked);
+    } catch (e) {
+      // ignore
+    }
   }
-  console.log('[api] Authorization header:', config.headers.Authorization);
 
   const removeContentType = (headers) => {
     if (!headers) return;
@@ -115,5 +122,24 @@ api.interceptors.response.use(
     return Promise.reject(enhancedError);
   }
 );
+
+// --- simple response caching for heavy resources loaded elsewhere ---
+api._cacheUsers = null;
+api.getCachedUsers = () => api._cacheUsers;
+
+// intercept successful responses to populate cache when /users is fetched
+api.interceptors.response.use((response) => {
+  try {
+    const url = response.config?.url || '';
+    const method = (response.config?.method || '').toLowerCase();
+    if (method === 'get' && url && url.includes('/users')) {
+      const data = response.data?.data || response.data || [];
+      api._cacheUsers = Array.isArray(data) ? data : [];
+    }
+  } catch (err) {
+    // ignore caching errors
+  }
+  return response;
+}, (error) => Promise.reject(error));
 
 export default api;

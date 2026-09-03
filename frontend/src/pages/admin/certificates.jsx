@@ -449,7 +449,7 @@ export default function CertificatesPage() {
 
   return (
     <div className="space-y-6">
-      <AdminHeader />
+      
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">

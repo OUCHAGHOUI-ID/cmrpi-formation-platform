@@ -143,7 +143,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 pb-6">
-      <AdminHeader />
+      
 
       <section className="rounded-[2rem] border border-slate-200/80 bg-white p-8 shadow-sm shadow-slate-200/40">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
